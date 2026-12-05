@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
- * Antigravity SessionStart Hook — Workspace Git & Customization Context Loader
+ * Antigravity SessionStart Hook — Workspace Git, Stack & Customization Context Loader
  *
  * Reads the SessionStart camelCase JSON payload from stdin, inspects the target
  * workspace (`payload.cwd` or `payload.workspacePaths[0]`) for git branch,
- * dirty status, recent commits, and local `.agents/` customizations, and emits
- * a valid `injectSteps` response on stdout.
+ * dirty status, recent commits, project stack / auto-activated skill tracks,
+ * and local `.agents/` customizations, and emits a valid `injectSteps` response.
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, realpathSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 async function readStdin() {
@@ -33,6 +33,130 @@ function runGit(args, cwd) {
   } catch {
     return null;
   }
+}
+
+function readJsonSafe(filePath) {
+  try {
+    return JSON.parse(readFileSync(filePath, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function hasAnyFile(dir, names) {
+  return names.some((n) => existsSync(join(dir, n)));
+}
+
+function detectWorkspaceStack(workspaceDir) {
+  const stacks = [];
+  const tracks = new Set();
+
+  const pkg = readJsonSafe(join(workspaceDir, 'package.json'));
+  const deps = { ...(pkg?.dependencies || {}), ...(pkg?.devDependencies || {}) };
+  const depNames = Object.keys(deps);
+
+  // Web3 / DeFi detection
+  const hasFoundry = existsSync(join(workspaceDir, 'foundry.toml'));
+  const hasHardhat = hasAnyFile(workspaceDir, [
+    'hardhat.config.ts',
+    'hardhat.config.js',
+    'hardhat.config.cjs',
+    'hardhat.config.mjs',
+  ]);
+  const hasAnchor = existsSync(join(workspaceDir, 'Anchor.toml'));
+  const hasWeb3Deps = depNames.some((d) =>
+    /^(?:viem|ethers|wagmi|@solana\/web3\.js|@coral-xyz\/anchor)$/.test(d)
+  );
+  if (hasFoundry || hasHardhat || hasAnchor || hasWeb3Deps) {
+    const label = [
+      hasFoundry ? 'Foundry' : '',
+      hasHardhat ? 'Hardhat' : '',
+      hasAnchor ? 'Anchor' : '',
+      !hasFoundry && !hasHardhat && !hasAnchor && hasWeb3Deps ? 'Web3/DeFi' : '',
+    ]
+      .filter(Boolean)
+      .join('+');
+    stacks.push(label);
+    tracks.add('web3-defi-engineering + security-auditor');
+  }
+
+  // MV3 browser extension detection
+  const manifestCandidates = [
+    join(workspaceDir, 'manifest.json'),
+    join(workspaceDir, 'public', 'manifest.json'),
+    join(workspaceDir, 'src', 'manifest.json'),
+  ];
+  for (const mp of manifestCandidates) {
+    if (!existsSync(mp)) continue;
+    const m = readJsonSafe(mp);
+    if (m && (m.manifest_version === 3 || m.manifest_version === 2)) {
+      stacks.push(`Chrome/Brave MV${m.manifest_version} Extension`);
+      tracks.add('browser-extension-dev + chrome-devtools');
+      break;
+    }
+  }
+
+  // Web UI detection
+  const hasUiConfig = hasAnyFile(workspaceDir, [
+    'next.config.ts',
+    'next.config.mjs',
+    'next.config.js',
+    'vite.config.ts',
+    'vite.config.js',
+    'astro.config.mjs',
+    'astro.config.ts',
+    'nuxt.config.ts',
+    'svelte.config.js',
+    'tailwind.config.ts',
+    'tailwind.config.js',
+  ]);
+  const hasUiDeps = depNames.some((d) =>
+    /^(?:next|react|vue|svelte|astro|tailwindcss|@tailwindcss\/vite)$/.test(d)
+  );
+  if (hasUiConfig || hasUiDeps) {
+    const uiName = deps.next
+      ? 'Next.js'
+      : deps.astro
+        ? 'Astro'
+        : deps.vue
+          ? 'Vue'
+          : deps.svelte
+            ? 'Svelte'
+            : deps.react
+              ? 'React'
+              : 'Web UI';
+    stacks.push(deps.tailwindcss || deps['@tailwindcss/vite'] ? `${uiName}+Tailwind` : uiName);
+    tracks.add('antislop-connector (if installed) + browser/chrome-devtools');
+  }
+
+  // Language / package manager fast CLIs
+  if (existsSync(join(workspaceDir, 'bun.lock')) || existsSync(join(workspaceDir, 'bun.lockb'))) {
+    stacks.push('Bun');
+  } else if (existsSync(join(workspaceDir, 'pnpm-lock.yaml'))) {
+    stacks.push('pnpm');
+  } else if (pkg) {
+    stacks.push('Node.js');
+  }
+  if (existsSync(join(workspaceDir, 'pyproject.toml')) || existsSync(join(workspaceDir, 'requirements.txt'))) {
+    stacks.push('Python (uv/ruff)');
+  }
+  if (existsSync(join(workspaceDir, 'Cargo.toml'))) {
+    stacks.push('Rust');
+  }
+  if (existsSync(join(workspaceDir, 'go.mod'))) {
+    stacks.push('Go');
+  }
+
+  // Architecture / Spec docs detection
+  if (
+    existsSync(join(workspaceDir, 'docs', 'adr')) ||
+    existsSync(join(workspaceDir, 'specs')) ||
+    existsSync(join(workspaceDir, 'GLOSSARY.md'))
+  ) {
+    tracks.add('spec-studio-connector (if installed)');
+  }
+
+  return { stacks, tracks: [...tracks] };
 }
 
 function detectWorkspaceCustomizations(workspaceDir) {
@@ -128,6 +252,14 @@ async function main() {
     }
   } else {
     lines.push('Git Status: Not a Git repository.');
+  }
+
+  const { stacks, tracks } = detectWorkspaceStack(targetDir);
+  if (stacks.length > 0) {
+    lines.push(`Detected Stack: ${stacks.join(', ')}`);
+  }
+  if (tracks.length > 0) {
+    lines.push(`Auto-Activated Tracks: ${tracks.join(' | ')}`);
   }
 
   const customizations = detectWorkspaceCustomizations(targetDir);

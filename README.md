@@ -48,7 +48,7 @@ Every hook runs locally via `node.exe` (**0 LLM tokens consumed** unless a real 
 
 | Layer | Hook Event | Script | Deterministic Responsibility |
 | :--- | :--- | :--- | :--- |
-| **1. Boot** | `SessionStart` | [`session-context-loader.mjs`](plugin/scripts/session-context-loader.mjs) | Injects active Git branch, HEAD SHA, dirty file summary, recent commits, and local `.agents/` presence on turn 0. |
+| **1. Boot** | `SessionStart` | [`session-context-loader.mjs`](plugin/scripts/session-context-loader.mjs) | Injects active Git branch, HEAD SHA, dirty file summary, recent commits, auto-detected stack & skill tracks (Web UI, Web3/DeFi, MV3 Extension, Bun/Python/Rust/Go), and local `.agents/` customizations on turn 0. |
 | **2. Shield** | `PreToolUse` | [`safety-guard.mjs`](plugin/scripts/safety-guard.mjs) | Hybrid cross-platform guard paired with conversational-first `SOUL.md`: hard-**`deny`**s `.git/`, `node_modules/`, `vendor/`, `.private/`, `AGY_OFFLIMITS_PATHS`, raw PEM/hex/PAT/API keys, `git add .`/`-A`/`-u`, Serena write tools, host gateway/service kills (`hermes gateway`, `s6-svc`, `antigravity`, `language_server`), mass move/delete of shared cross-agent roots (`~/.agents`, `~/.agents/skills`, `~/.gemini/config`, `~/.claude`, `~/.codex`, `~/.cursor`, `~/.hermes`), and OS/credential/vital-root wipes (`Windows`/`Program Files`, `/etc`/`/usr`/`/System`/`/Library`, `.ssh/.aws/.gnupg/.hermes/credentials`, `Desktop`/`Documents`/`Downloads`/`Workspaces`, `dd of=/dev/*`, `mkfs`, `chmod -R 777 /`). Blocks Unix `export`/heredoc on Windows PowerShell only. Reserves **`force_ask`** strictly as a last-resort net for irreversible ops: non-disposable file/folder deletions, global agent config moves, credential-store writes, `reg delete`/`sc delete`, `git reset --hard`, `git push --force`, and SQL `DROP`/`TRUNCATE`. |
 | **3. Polish** | `PostToolUse` | [`post-edit-format.mjs`](plugin/scripts/post-edit-format.mjs) | Formats modified workspace files in-place (`ruff format --no-cache` for `.py`; workspace-local `biome`/`prettier` for `.ts/.tsx/.js/.jsx/.css/.json/.md`) with `windowsVerbatimArguments: true` for spaced Windows paths. |
 | **4. Gate** | `Stop` | [`stop-verification-gate.mjs`](plugin/scripts/stop-verification-gate.mjs) | Blocks premature turn completion (`decision: "continue"`) if changed files fail `node --check`, zero-bytecode Python AST compile + `ruff check --select E9,F63,F7,F82`, `JSON.parse`, Secret Leak Gate, or opt-in `AGY_STOP_RUN_TYPECHECK=1` (`bun`/`pnpm`/`yarn`/`npm`). |
@@ -190,7 +190,7 @@ PowerPack/
 │   ├── plugin.json                # Plugin manifest
 │   ├── hooks.json                 # 4-layer lifecycle hooks
 │   ├── mcp_config.json            # powerpack-ops MCP server definition
-│   ├── rules/                     # Always-on SOUL.md + AGENTS.md (<= 12 KB combined)
+│   ├── rules/                     # Always-on SOUL.md + AGENTS.md (<= 12 KB) + Web3/MV3 glob rules
 │   ├── scripts/                   # 4 hook scripts + transcript learner + parallel workflow
 │   ├── agents/                    # 5 model-pinned specialists (Flash / Pro / Inherit)
 │   ├── skills/                    # 11 progressive engineering & domain playbooks
