@@ -2,7 +2,7 @@
 """
 Antigravity Dynamic Workflow Engine (`run_workflow`) — Parallel Fan-Out & Synthesis
 Installed globally under:
-  ~/.gemini/config/plugins/extreme-powerpack/scripts/parallel-fanout-workflow.py
+  ~/.gemini/config/plugins/powerpack/scripts/parallel-fanout-workflow.py
 """
 
 from __future__ import annotations

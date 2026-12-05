@@ -1,10 +1,10 @@
 <div align="center">
 
-# Antigravity Extreme Powerpack `v4.2`
+# PowerPack `v4.2`
 
 **A deterministic, zero-slash Autonomous Engineering OS for Google Antigravity 2.0 Desktop App.**
 
-4-layer `node.exe` guardrails that make `Turbo` mode genuinely safe · Read-only Serena LSP · Global MCP topology under the 64-character ceiling · Model-pinned subagents (`Flash` / `Pro`) · 11 progressive skills · Live `Extreme Cockpit` telemetry.
+4-layer `node.exe` guardrails that make `Turbo` mode genuinely safe · Read-only Serena LSP · Global MCP topology under the 64-character ceiling · Model-pinned subagents (`Flash` / `Pro`) · 11 progressive skills · Live `PowerPack Cockpit` telemetry.
 
 [![Version](https://img.shields.io/badge/version-4.2.0-38bdf8?style=flat-square)](plugin/plugin.json)
 [![Antigravity](https://img.shields.io/badge/Antigravity-2.0%20Desktop%20App-22c55e?style=flat-square)](#quick-start)
@@ -24,9 +24,9 @@
 
 Out of the box, running **Google Antigravity 2.0 Desktop App** at high speed forces an ugly trade-off: stay in **Request Review** and click approve fifty times per feature, or switch to **Turbo** and risk accidental `.git/hooks` mutations, leaked secrets, blanket `git add .`, or silently dropped MCP tools.
 
-**Extreme Powerpack v4.2** fixes the Desktop App's real runtime bottlenecks and wraps `Turbo` mode in **zero-token, local `node.exe` deterministic hooks**:
+**PowerPack v4.2** fixes the Desktop App's real runtime bottlenecks and wraps `Turbo` mode in **zero-token, local `node.exe` deterministic hooks**:
 
-| Problem in Stock Antigravity 2.0 | How Extreme Powerpack v4.2 Fixes It |
+| Problem in Stock Antigravity 2.0 | How PowerPack v4.2 Fixes It |
 | :--- | :--- |
 | **Silent 64-char MCP tool drops** (`mcp_<plugin>_<server>_<tool>` > 64 chars drops tools like `performance_analyze_insight`) | Moves `chrome-devtools`, `serena`, and `playwright` to global `~/.gemini/config/mcp_config.json` (max `47` chars — **38/38** DevTools active). |
 | **External LSP write tools bypass hooks** (Serena's `replace_symbol_body` edits files outside `PreToolUse`/`PostToolUse`) | Locks Serena to read-only LSP (`--context antigravity --mode planning` + 13 `excluded_tools`), routing all edits through native `write_file`/`edit_file`. |
@@ -54,10 +54,10 @@ Every hook runs locally via `node.exe` (**0 LLM tokens consumed** unless a real 
 
 ---
 
-## Global MCP Topology & Extreme Cockpit Telemetry
+## Global MCP Topology & PowerPack Cockpit Telemetry
 
 <p align="center">
-  <img src="assets/mcp-stack-motion.gif" alt="64-Char MCP Ceiling Fix, Read-Only Serena LSP, and Extreme Cockpit v4.2" width="100%" />
+  <img src="assets/mcp-stack-motion.gif" alt="64-Char MCP Ceiling Fix, Read-Only Serena LSP, and PowerPack Cockpit v4.2" width="100%" />
 </p>
 
 ### How the Control Plane Connects Everything
@@ -70,7 +70,7 @@ flowchart LR
     R --> S["11 Progressive Skills<br/>spec-and-plan · tdd · owasp · web3 · debug"]
     M --> N["Native write_file / edit_file"]
     N --> H["4-Layer Local node.exe Hooks<br/>SessionStart -> Safety Guard -> Formatter -> Stop Gate"]
-    H --> C["Extreme Cockpit Sidecar + extreme-ops MCP<br/>Live Arsenal, Budget & Self-Learning Telemetry"]
+    H --> C["PowerPack Cockpit Sidecar + powerpack-ops MCP<br/>Live Arsenal, Budget & Self-Learning Telemetry"]
 ```
 
 ---
@@ -90,7 +90,7 @@ flowchart LR
 - **Engineering Workflow**: `spec-and-plan` (Socratic design + Red-Green-Refactor plans + PowerShell worktrees) · `tdd-feature` · `code-simplification-and-owasp` (Anti-Rationalization gates, Chesterton's Fence, Rule of 500, OWASP Top 10) · `pr-review` · `deep-debug` · `codebase-map` · `parallel-orchestrator` · `self-evolve`
 - **Specialized Domains**: `web3-defi-engineering` · `api-network-recon` · `browser-extension-dev`
 
-### 5-Tool `extreme-ops` MCP Server + `Extreme Cockpit` Sidecar
+### 5-Tool `powerpack-ops` MCP Server + `PowerPack Cockpit` Sidecar
 - `check_system_arsenal` — audits 12 fast CLIs, Python SDK, rules byte budget, 4 hooks, ecosystem MCPs, skills, and subagents.
 - `mine_session_learnings` — scans recent Antigravity transcripts for repeated tool failures and user corrections.
 - `scaffold_workspace_agents` — installs 4 starter rules (`typescript-web.md`, `python-fast.md`, `ui-popup-consistency.md`, `verification-and-e2e.md`) into any project's `.agents/rules/`.
@@ -114,8 +114,8 @@ flowchart LR
 ### Install in 1 Command (Windows PowerShell)
 
 ```powershell
-git clone https://github.com/0xfiann/antigravity-extreme-powerpack.git
-cd antigravity-extreme-powerpack
+git clone https://github.com/0xfiann/PowerPack.git
+cd PowerPack
 
 # Full install: plugin + pinned node.exe hooks + global MCP templates + Win10 Git NTFS tuning
 .\install.ps1 -InstallGlobalMcp -TuneGit
@@ -127,7 +127,7 @@ cd antigravity-extreme-powerpack
 ### Post-Install (30 Seconds)
 1. **Restart Antigravity 2.0 Desktop App** (or reload plugins & MCP servers).
 2. **Switch Permission Preset to `Turbo`** (bottom chat permissions picker or **Settings -> General -> Global Permissions -> Permission Preset -> Turbo**). `safety-guard.mjs` enforces your hard boundaries automatically.
-3. **Personalize your operator persona** in `%USERPROFILE%\.gemini\config\plugins\extreme-powerpack\rules\SOUL.md`.
+3. **Personalize your operator persona** in `%USERPROFILE%\.gemini\config\plugins\powerpack\rules\SOUL.md`.
 4. *(Optional)* Set custom protected folders that the agent must never read or mutate:
    ```powershell
    [Environment]::SetEnvironmentVariable("AGY_OFFLIMITS_PATHS", "PrivateVault,SecretsBackup", "User")
@@ -148,19 +148,19 @@ cd antigravity-extreme-powerpack
 ## Repository Structure
 
 ```text
-antigravity-extreme-powerpack/
+PowerPack/
 ├── install.ps1                    # Automated Windows installer with backup & path expansion
-├── plugin/                        # Self-contained extreme-powerpack v4.2 plugin
+├── plugin/                        # Self-contained powerpack v4.2 plugin
 │   ├── plugin.json                # Plugin manifest
 │   ├── hooks.json                 # 4-layer lifecycle hooks
-│   ├── mcp_config.json            # extreme-ops MCP server definition
+│   ├── mcp_config.json            # powerpack-ops MCP server definition
 │   ├── rules/                     # Always-on SOUL.md + AGENTS.md (<= 12 KB combined)
 │   ├── scripts/                   # 4 hook scripts + transcript learner + parallel workflow
 │   ├── agents/                    # 5 model-pinned specialists (Flash / Pro / Inherit)
 │   ├── skills/                    # 11 progressive engineering & domain playbooks
 │   ├── starter-rules/             # 4 workspace .agents/rules/ templates
-│   ├── mcp/                       # extreme-ops-server.mjs (SEP-1865 MCP App)
-│   └── sidecars/cockpit/          # Extreme Cockpit v4.2 Auxiliary Side Pane
+│   ├── mcp/                       # powerpack-ops-server.mjs (SEP-1865 MCP App)
+│   └── sidecars/cockpit/          # PowerPack Cockpit v4.2 Auxiliary Side Pane
 ├── templates/                     # Sanitized global Desktop App configs
 │   ├── mcp_config.example.json    # Global chrome-devtools + read-only serena + playwright
 │   └── serena_config.example.yml  # Read-only Serena LSP config (no secrets)

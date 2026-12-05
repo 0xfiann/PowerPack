@@ -10,7 +10,7 @@ Use this workflow when building new features, API endpoints, trading/bot modules
 ## Execution Cycle
 
 ### 1. Scaffold & Contract Check
-- **New Project Trigger (`SOUL.md` Section 6)**: If creating a brand-new project folder + first source file and no `AGENTS.md` exists, generate a concise (`<60` lines) English `AGENTS.md` first (via MCP `extreme-ops` `scaffold_project_doc` or `write_file`).
+- **New Project Trigger (`SOUL.md` Section 6)**: If creating a brand-new project folder + first source file and no `AGENTS.md` exists, generate a concise (`<60` lines) English `AGENTS.md` first (via MCP `powerpack-ops` `scaffold_project_doc` or `write_file`).
 - **External SDK/Framework Check**: Query MCP `context7` (`resolve-library-id` -> `query-docs`) before writing version-sensitive library calls.
 - Define at least 3 verification cases upfront:
   1. **Happy Path**: Primary specification behavior.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Antigravity PostToolUse Hook — Deterministic Auto-Formatter (Extreme v4.2)
+ * Antigravity PostToolUse Hook — Deterministic Auto-Formatter (PowerPack v4.2)
  *
  * Fires after successful `write_file` or `edit_file` calls (resolving relative
  * `toolCall.args.Path` against `payload.cwd`) to format modified workspace files:

@@ -1,9 +1,9 @@
 {
   "mcpServers": {
-    "extreme-ops": {
+    "powerpack-ops": {
       "command": "{{NODE_EXE}}",
       "args": [
-        "{{PLUGIN_ROOT}}/mcp/extreme-ops-server.mjs"
+        "{{PLUGIN_ROOT}}/mcp/powerpack-ops-server.mjs"
       ]
     }
   }

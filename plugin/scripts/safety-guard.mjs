@@ -1,4 +1,4 @@
-// PreToolUse Smart Safety & SOUL.md Enforcement Gate (Extreme Powerpack v4.2 Hardened)
+// PreToolUse Smart Safety & SOUL.md Enforcement Gate (PowerPack v4.2 Hardened)
 // Deterministically enforces:
 // 1. Canonicalized `.private` and configurable `AGY_OFFLIMITS_PATHS` isolation (resolved against payload.cwd).
 // 2. Protected repository/dependency lock (.git/, node_modules/, vendor/) & existing .env overwrite confirmation.

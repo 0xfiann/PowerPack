@@ -227,7 +227,7 @@ function readMcpServersFromFile(filePath, scope) {
 
 function collectMcpServers() {
   const primary = [
-    ...readMcpServersFromFile(join(PLUGIN_ROOT, 'mcp_config.json'), 'extreme-powerpack'),
+    ...readMcpServersFromFile(join(PLUGIN_ROOT, 'mcp_config.json'), 'powerpack'),
     ...readMcpServersFromFile(join(GEMINI_CONFIG_DIR, 'mcp_config.json'), 'global'),
   ];
 
@@ -239,7 +239,7 @@ function collectMcpServers() {
   if (existsSync(pluginsRoot)) {
     try {
       for (const entry of readdirSync(pluginsRoot, { withFileTypes: true })) {
-        if (!entry.isDirectory() || entry.name === 'extreme-powerpack') continue;
+        if (!entry.isDirectory() || entry.name === 'powerpack') continue;
         const pluginManifest = readJsonSafe(join(pluginsRoot, entry.name, 'plugin.json'));
         if (!pluginManifest) continue;
         const enabled = pluginStates[entry.name]?.enabled !== false && pluginManifest.disabled !== true;

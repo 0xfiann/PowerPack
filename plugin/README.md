@@ -1,4 +1,4 @@
-# Extreme Powerpack v4.2 (Antigravity 2.0 Desktop App Plugin)
+# PowerPack v4.2 (Antigravity 2.0 Desktop App Plugin)
 
 Global customization suite for **Google Antigravity 2.0 Desktop App**, combining deterministic 4-layer hooks, global `Chrome DevTools` + read-only `Serena` LSP + isolated `Playwright` E2E MCP servers, 5 model-pinned subagents, 11 progressive domain skills, and Windows-safe Git/PowerShell execution.
 
@@ -12,5 +12,5 @@ Global customization suite for **Google Antigravity 2.0 Desktop App**, combining
   - `stop-verification-gate.mjs` (`Stop`) — blocks premature turn exit on `node --check`, zero-bytecode Python AST compile + `ruff check --no-cache`, `JSON.parse`, optional `bun`/`pnpm`/`yarn`/`npm` typecheck, or Secret Leak Gate violations.
 - **`agents/` (5 Read-Only Specialists)**: `repo-researcher` (`flash`), `code-reviewer` (`pro`), `security-auditor` (`pro`), `architect` (`inherit`), `debugger` (`inherit`).
 - **`skills/` (11 Progressive Playbooks)**: `api-network-recon`, `browser-extension-dev`, `code-simplification-and-owasp`, `codebase-map`, `deep-debug`, `parallel-orchestrator`, `pr-review`, `self-evolve`, `spec-and-plan`, `tdd-feature`, `web3-defi-engineering`.
-- **`mcp/extreme-ops-server.mjs`**: 5-tool telemetry, transcript mining, workspace scaffolding, and health-check MCP server with SEP-1865 UI.
-- **`sidecars/cockpit/`**: Live `Extreme Cockpit v4.2` Auxiliary Side Pane (`SIDECAR_UI_ENTRYPOINT_AUX_PANE`).
+- **`mcp/powerpack-ops-server.mjs`**: 5-tool telemetry, transcript mining, workspace scaffolding, and health-check MCP server with SEP-1865 UI.
+- **`sidecars/cockpit/`**: Live `PowerPack Cockpit v4.2` Auxiliary Side Pane (`SIDECAR_UI_ENTRYPOINT_AUX_PANE`).

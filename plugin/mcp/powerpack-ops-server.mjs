@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Extreme Ops MCP Server v4.2 (Pure Node.js v24 Built-ins)
+ * PowerPack Ops MCP Server v4.2 (Pure Node.js v24 Built-ins)
  *
  * Newline-delimited JSON-RPC 2.0 over stdio exposing:
  * - Tools: check_system_arsenal, mine_session_learnings, scaffold_workspace_agents, scaffold_project_doc, verify_workspace_health
- * - MCP App Resource (SEP-1865): ui://extreme-ops/dashboard.html
+ * - MCP App Resource (SEP-1865): ui://powerpack-ops/dashboard.html
  */
 
 import { execFile } from 'node:child_process';
@@ -31,10 +31,10 @@ const LEARNER_SCRIPT = join(PLUGIN_ROOT, 'scripts', 'transcript-self-learner.py'
 const STARTER_KIT_RULES_DIR =
   process.env.AGY_STARTER_KIT_RULES_DIR || join(PLUGIN_ROOT, 'starter-rules');
 
-const DASHBOARD_URI = 'ui://extreme-ops/dashboard.html';
+const DASHBOARD_URI = 'ui://powerpack-ops/dashboard.html';
 const DASHBOARD_MIME = 'text/html;profile=mcp-app';
 const DEFAULT_PROTOCOL_VERSION = '2025-03-26';
-const SERVER_INFO = { name: 'extreme-ops', version: '4.2.0' };
+const SERVER_INFO = { name: 'powerpack-ops', version: '4.2.0' };
 
 const TARGET_RULE_BYTES = 12000;
 const MAX_RULE_BYTES = 24000;
@@ -452,7 +452,7 @@ function readMcpServersFromFile(filePath, scope) {
 
 function inspectMcpConfig() {
   const primary = [
-    ...readMcpServersFromFile(join(PLUGIN_ROOT, 'mcp_config.json'), 'extreme-powerpack'),
+    ...readMcpServersFromFile(join(PLUGIN_ROOT, 'mcp_config.json'), 'powerpack'),
     ...readMcpServersFromFile(join(GEMINI_CONFIG_DIR, 'mcp_config.json'), 'global'),
   ];
 
@@ -464,7 +464,7 @@ function inspectMcpConfig() {
   if (existsSync(pluginsRoot)) {
     try {
       for (const entry of readdirSync(pluginsRoot, { withFileTypes: true })) {
-        if (!entry.isDirectory() || entry.name === 'extreme-powerpack') continue;
+        if (!entry.isDirectory() || entry.name === 'powerpack') continue;
         const pluginManifest = readJsonSafe(join(pluginsRoot, entry.name, 'plugin.json'));
         if (!pluginManifest) continue;
         const enabled =
@@ -622,7 +622,7 @@ async function handleCheckSystemArsenal() {
   };
 
   const lines = [
-    `Extreme Powerpack v${structuredContent.pluginVersion} Arsenal Check`,
+    `PowerPack v${structuredContent.pluginVersion} Arsenal Check`,
     `- CLI Binaries: ${installedCount}/${tools.length} installed (${activeCount} active in current PATH)${
       missingNames.length ? `; missing: ${missingNames.join(', ')}` : ''
     }`,
@@ -1225,7 +1225,7 @@ function buildDashboardHtml() {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Extreme Ops Telemetry v4.2</title>
+  <title>PowerPack Ops Telemetry v4.2</title>
   <style>
     :root {
       --bg: var(--color-background-primary, #0b1120);
@@ -1339,7 +1339,7 @@ function buildDashboardHtml() {
 <body>
   <div class="topbar">
     <div class="brand">
-      <span>Extreme Ops Telemetry</span>
+      <span>PowerPack Ops Telemetry</span>
       <span class="pill" id="toolBadge">v4.2 MCP App</span>
     </div>
     <div class="actions">
@@ -1647,7 +1647,7 @@ function buildDashboardHtml() {
             id: initId,
             method: 'ui/initialize',
             params: {
-              appInfo: { name: 'extreme-ops-dashboard', version: '4.2.0' },
+              appInfo: { name: 'powerpack-ops-dashboard', version: '4.2.0' },
               appCapabilities: {},
               protocolVersion: '2026-01-26',
             },
@@ -1813,9 +1813,9 @@ async function handleRequest(msg) {
         resources: [
           {
             uri: DASHBOARD_URI,
-            name: 'Extreme Ops Telemetry UI',
+            name: 'PowerPack Ops Telemetry UI',
             mimeType: DASHBOARD_MIME,
-            description: 'Interactive telemetry view for Extreme Powerpack v4.2',
+            description: 'Interactive telemetry view for PowerPack v4.2',
           },
         ],
       });
@@ -1920,7 +1920,7 @@ rl.on('line', (rawLine) => {
       await handleRequest(msg);
     })
     .catch((err) => {
-      process.stderr.write(`[extreme-ops] unhandled error: ${err?.stack || err}\n`);
+      process.stderr.write(`[powerpack-ops] unhandled error: ${err?.stack || err}\n`);
     });
 });
 

@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Installs Antigravity Extreme Powerpack v4.2 for Google Antigravity 2.0 Desktop App on Windows.
+  Installs PowerPack v4.2 for Google Antigravity 2.0 Desktop App on Windows.
 
 .DESCRIPTION
-  1. Installs the `extreme-powerpack` plugin into `%USERPROFILE%\.gemini\config\plugins\extreme-powerpack`.
+  1. Installs the `powerpack` plugin into `%USERPROFILE%\.gemini\config\plugins\powerpack`.
   2. Resolves absolute `node.exe` and plugin paths inside `hooks.json` and `mcp_config.json`.
   3. Optionally installs sanitized global MCP templates (`chrome-devtools`, read-only `serena`, headless `playwright`)
      and `%USERPROFILE%\.serena\serena_config.yml` (with `.bak` backups of any existing configs).
@@ -30,7 +30,7 @@ $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $UserHome = $env:USERPROFILE
 $UserHomePosix = $UserHome.Replace("\", "/")
 $GeminiConfigDir = Join-Path $UserHome ".gemini\config"
-$PluginDest = Join-Path $GeminiConfigDir "plugins\extreme-powerpack"
+$PluginDest = Join-Path $GeminiConfigDir "plugins\powerpack"
 $SerenaConfigDir = Join-Path $UserHome ".serena"
 
 function Resolve-NodeExe {
@@ -88,7 +88,7 @@ $NpmGlobalRoot = Resolve-NpmGlobalRoot
 $TempDir = $env:TEMP
 
 Write-Host ""
-Write-Host "=== Antigravity Extreme Powerpack v4.2 Installer ===" -ForegroundColor Cyan
+Write-Host "=== PowerPack v4.2 Installer ===" -ForegroundColor Cyan
 Write-Host "  Node.js : $NodeExe"
 Write-Host "  Browser : $BrowserExe"
 Write-Host "  Plugin  : $PluginDest"

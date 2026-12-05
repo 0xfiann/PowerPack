@@ -22,7 +22,7 @@ import pathlib, types
 mod = types.ModuleType("parallel_fanout_workflow")
 for k in ("log","phase","agent","parallel","pipeline","trajectory","call_tool","ToolError","args","WORKSPACES","CONVERSATION_ID","STEP_INDEX"):
     if k in globals(): setattr(mod, k, globals()[k])
-src = (pathlib.Path.home() / ".gemini/config/plugins/extreme-powerpack/scripts/parallel-fanout-workflow.py").read_text(encoding="utf-8")
+src = (pathlib.Path.home() / ".gemini/config/plugins/powerpack/scripts/parallel-fanout-workflow.py").read_text(encoding="utf-8")
 exec(compile(src, "parallel-fanout-workflow.py", "exec"), mod.__dict__)
 result = await mod.execute_workflow()
 ```

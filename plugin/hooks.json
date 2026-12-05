@@ -9,7 +9,7 @@
       }
     ]
   },
-  "extreme-safety-gate": {
+  "powerpack-safety-gate": {
     "enabled": true,
     "PreToolUse": [
       {

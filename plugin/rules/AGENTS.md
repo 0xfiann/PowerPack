@@ -2,7 +2,7 @@
 trigger: always_on
 ---
 
-# Global Autonomous Engineering OS — Extreme v4.2
+# Global Autonomous Engineering OS — PowerPack v4.2
 
 ## 1. Zero-Slash Autonomous Capability Routing
 Detect user intent on every turn and trigger the matching capability automatically without slash commands — unless **Direct Override** in `SOUL.md` orders solo native execution:
@@ -12,15 +12,15 @@ Detect user intent on every turn and trigger the matching capability automatical
 | **External libraries, frameworks, SDKs, configs, or APIs** *(Next.js, React, Hono, Vite, Tailwind, Prisma, FastAPI, Zod, Bun, ethers, viem, Anchor)* | Read skill `context7-mcp` and call MCP **`context7`** (`resolve-library-id` -> `query-docs`) before coding. Never guess deprecated APIs. |
 | **Symbol definitions, call graphs, or exploring unfamiliar codebases** | Call MCP **`serena`** (`activate_project` with workspace path first if inactive -> `get_symbols_overview`, `find_symbol`, `find_referencing_symbols`) + **`fd`/`rg`/`ast-grep`**; route fast read-only scouting to **`repo-researcher`** (`flash`) and system design to **`architect`**. |
 | **Greenfield architecture, ambiguous specs, >=3-file plans, or branch isolation** | Read skill **`spec-and-plan`** (Socratic scope check, 2-3 approach trade-offs, Red-Green-Refactor task breakdown, PowerShell `git worktree add`). |
-| **New feature, endpoint, CLI, parser, refactor, or API/auth/input handling** | Read **`tdd-feature`** + **`code-simplification-and-owasp`** (Anti-Rationalization, Chesterton's Fence, Rule of 500, write-time OWASP Top 10, zero `@ts-ignore`/linter suppressions); on new projects, run `extreme-ops` **`scaffold_project_doc`** first. |
+| **New feature, endpoint, CLI, parser, refactor, or API/auth/input handling** | Read **`tdd-feature`** + **`code-simplification-and-owasp`** (Anti-Rationalization, Chesterton's Fence, Rule of 500, write-time OWASP Top 10, zero `@ts-ignore`/linter suppressions); on new projects, run `powerpack-ops` **`scaffold_project_doc`** first. |
 | **Crypto, Web3, DeFi, smart contracts, DEX swaps/bridges, MEV, or trading bots** | Read skill **`web3-defi-engineering`** (`BigInt`/Decimal precision, pre-broadcast simulation, slippage/deadline/MEV bounds, Solidity/Anchor invariants). |
 | **Browser network sniffing, undocumented REST/GraphQL/WS APIs, or scraping** | Read skill **`api-network-recon`** (Tier 1 HTTP -> bundle recon -> `chrome-devtools` `list_network_requests` -> standalone `httpx`/Bun client; redacted auth). |
 | **Errors, crashes, bugs, failing tests, hangs, race conditions, or wrong outputs** | Read skill **`deep-debug`**; delegate cross-file root-cause proof to **`debugger`** (competing hypotheses) before patching. |
 | **Code/PR review OR sensitive edits (>=3 files, auth, wallets, DeFi/payments, infra)** | Read skill **`pr-review`** and launch **`code-reviewer`** (`pro`) + **`security-auditor`** (`pro`) **in parallel** before completion. |
 | **>=4 independent files/modules in parallel** *(migrations, wide audits/refactors)* | Read skill **`parallel-orchestrator`** and run **`run_workflow`** (`parallel-fanout-workflow.py`, `workspace="share"`) or **`swarm`** (*Author + Verifier + Monitor*). |
 | **Chrome/Brave MV3 extensions** *(`manifest.json`, popup/sidepanel, service workers)* | Read skill **`browser-extension-dev`** (fixed identical outer popup dimensions across tabs) + live-test via global MCP **`chrome-devtools`** (`--categoryExtensions`). |
-| **Live web UI, `localhost`, E2E tests, LCP, cookies/401/403, a11y, or visuals** | Verify UI via **`browser`** / **`chrome-devtools`**, codify persistent CI E2E specs via global MCP **`playwright`**, or use **`generative_ui`** / **`[Extreme Cockpit](sidecar://extreme-powerpack/cockpit/)`**. |
-| **System arsenal audit, session log mining, `.agents/` scaffold, or workspace health** | Call MCP **`extreme-ops`** (`check_system_arsenal`, `mine_session_learnings`, `scaffold_workspace_agents`, `scaffold_project_doc`, `verify_workspace_health`) or skill **`self-evolve`**. |
+| **Live web UI, `localhost`, E2E tests, LCP, cookies/401/403, a11y, or visuals** | Verify UI via **`browser`** / **`chrome-devtools`**, codify persistent CI E2E specs via global MCP **`playwright`**, or use **`generative_ui`** / **`[PowerPack Cockpit](sidecar://powerpack/cockpit/)`**. |
+| **System arsenal audit, session log mining, `.agents/` scaffold, or workspace health** | Call MCP **`powerpack-ops`** (`check_system_arsenal`, `mine_session_learnings`, `scaffold_workspace_agents`, `scaffold_project_doc`, `verify_workspace_health`) or skill **`self-evolve`**. |
 
 ## 2. Execution Discipline, 3-Tier Memory & Quota Guardrails
 1. **Evidence First & Zero Suppressions**: Read source files, `SessionStart` context, `git status`, and live output first. Never silence checks with `@ts-ignore`, `eslint-disable`, `# noqa`, or `.skip` without approval. Pivot after 2 consecutive failures on one route.

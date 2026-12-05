@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Antigravity Stop Hook — Deterministic Verification & Secret Gate (Extreme v4.2 Hardened)
+ * Antigravity Stop Hook — Deterministic Verification & Secret Gate (PowerPack v4.2 Hardened)
  *
  * Prevents premature turn completion when modified workspace files fail:
  *   1. Node `--check` on `.mjs`/`.js`/`.cjs` (absolute paths — immune to CLI flag injection)

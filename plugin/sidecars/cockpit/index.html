@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Extreme Cockpit v4.2</title>
+  <title>PowerPack Cockpit v4.2</title>
   <style>
     :root {
       --bg: var(--background, #0b1120);
@@ -163,7 +163,7 @@
 <body>
   <div class="header">
     <div>
-      <span class="title">Extreme Powerpack</span>
+      <span class="title">PowerPack</span>
       <span id="versionBadge" class="badge">v4.2.0 Autonomous</span>
     </div>
     <button id="refreshBtn" type="button">Refresh</button>
@@ -244,7 +244,7 @@
         const mcp = d.mcpServers || {};
         const primaryServers = mcp.servers || [];
         const ecoServers = mcp.ecosystemServers || [];
-        const extraEco = ecoServers.filter((s) => s.scope !== 'extreme-powerpack' && s.scope !== 'global');
+        const extraEco = ecoServers.filter((s) => s.scope !== 'powerpack' && s.scope !== 'global');
 
         const sdkMcpChips = [
           `<span class="chip" title="${esc(sdk.modulePath || sdk.error || '')}"><span class="dot ${sdk.installed ? 'ok' : 'danger'}"></span><code>google.antigravity</code> ${sdk.installed ? esc(sdk.sdkVersion || 'installed') : 'missing'}</span>`,

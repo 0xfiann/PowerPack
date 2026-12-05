@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke-check CLI for Python, google.antigravity SDK, and Extreme Powerpack CLI tools.
+"""Smoke-check CLI for Python, google.antigravity SDK, and PowerPack CLI tools.
 
 Checks:
 - Python runtime version and executable path

@@ -1,4 +1,4 @@
-# Contributing to Antigravity Extreme Powerpack
+# Contributing to PowerPack
 
 Contributions that harden hooks, add domain skills, improve Windows/macOS/Linux parity, or reduce context overhead are welcome.
 
