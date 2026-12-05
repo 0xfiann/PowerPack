@@ -269,6 +269,41 @@ async function main() {
       });
     }
 
+const DISPOSABLE_DELETE_SEGMENTS =
+  /(?:^|[\\/'"\s])(?:temp|tmp|scratch|dist|build|out|node_modules|__pycache__|\.ruff_cache|\.pytest_cache|\.cache|\.next|\.nuxt|coverage|\.turbo)(?:$|[\\/'"\s;*])|\*\.(?:pyc|pyo|tmp|bak|log)\b/i;
+
+function isVitalTargetDeletion(cmd) {
+  const hasDeleteVerb =
+    /(?:^|[;&|{(\s])(?:remove-item|ri|rmdir|rd|del|erase|rm)\b/i.test(cmd) ||
+    /\b(?:fs\.(?:rmSync|rm|rmdirSync|unlinkSync|unlink)|shutil\.rmtree|os\.remove|os\.unlink)\s*\(/i.test(cmd);
+  if (!hasDeleteVerb) return false;
+  const vitalSubtree =
+    /(?:^|[\s"'`=;(|])(?:c:[/\\](?:windows|program files(?:\s*\(x86\))?|programdata)\b|(?:c:[/\\]users[/\\][^/\\\s"'`]+|\$home|%userprofile%|\$env:userprofile|~)[/\\](?:\.ssh|\.aws|\.gnupg)\b)/i;
+  const vitalRootExact =
+    /(?:^|[\s"'`=;(|])(?:c:[/\\]users[/\\][^/\\\s"'`]+|\$home|%userprofile%|\$env:userprofile|~)[/\\](?:desktop|documents|downloads|appdata|\.gemini|workspaces(?:[/\\]projects)?)(?:[/\\]?["'`]?(?:\s|$|[;&|)]))/i;
+  return vitalSubtree.test(cmd) || vitalRootExact.test(cmd);
+}
+
+function isNonDisposableDeletion(cmd) {
+  const segments = String(cmd || "").split(/[;\r\n]+|\s*(?:&&|\|\|)\s*/);
+  for (const seg of segments) {
+    const trimmed = seg.trim();
+    if (!trimmed) continue;
+    const isDeleteSeg =
+      /(?:^|\|\s*|\{\s*|\(\s*|cmd(?:\.exe)?\s+\/[ck]\s+)(?:remove-item|ri|rmdir|rd|del|erase|rm|git\s+rm)\b/i.test(
+        trimmed
+      ) ||
+      /\b(?:fs\.(?:rmSync|rm|rmdirSync|unlinkSync|unlink)|shutil\.rmtree|os\.remove|os\.unlink|\.unlink\s*\()/i.test(
+        trimmed
+      );
+    if (!isDeleteSeg) continue;
+    const isSafeDisposable =
+      DISPOSABLE_DELETE_SEGMENTS.test(trimmed) && !/(?:^|[\s"'`/\\])\.\.(?:[/\\]|$)/.test(trimmed);
+    if (!isSafeDisposable) return true;
+  }
+  return false;
+}
+
     // Hard block: Catastrophic disk/root/home destruction (PowerShell + cmd.exe)
     const hardDenyPatterns = [
       {
@@ -311,6 +346,14 @@ async function main() {
       }
     }
 
+    if (isVitalTargetDeletion(cmd)) {
+      respond({
+        decision: "deny",
+        reason:
+          "Blocked by Safety Gate: Deleting OS directories, credential stores (.ssh/.aws/.gnupg), or vital user root folders (Desktop/Documents/Downloads/AppData/.gemini/Workspaces) is strictly forbidden.",
+      });
+    }
+
     // Hard block: Unambiguous top-level Unix bashisms on Windows PowerShell (allow inside ssh/wsl/docker/bash)
     const isRemoteOrBashSubshell = /^\s*(?:ssh|wsl|docker|kubectl|podman|bash|sh)\b/i.test(cmd);
     if (
@@ -346,6 +389,10 @@ async function main() {
         re: /\b(drop\s+database|drop\s+table|truncate\s+table)\b/i,
         msg: "Destructive SQL schema/data statement requires confirmation.",
       },
+      {
+        re: /\b(?:reg\s+delete|sc(?:\.exe)?\s+delete|schtasks(?:\.exe)?\s+\/delete|unregister-scheduledtask|remove-itemproperty)\b/i,
+        msg: "Deleting Windows registry keys, services, or scheduled tasks requires confirmation.",
+      },
     ];
 
     for (const rule of forceAskPatterns) {
@@ -355,6 +402,14 @@ async function main() {
           reason: `Safety Gate Check: ${rule.msg}`,
         });
       }
+    }
+
+    if (isNonDisposableDeletion(cmd)) {
+      respond({
+        decision: "force_ask",
+        reason:
+          "Safety Gate Check: Deleting files or folders outside disposable temp/scratch/cache directories requires explicit user confirmation.",
+      });
     }
 
     respond({ decision: "allow" });
