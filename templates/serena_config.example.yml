@@ -1,0 +1,57 @@
+# Serena Read-Only LSP Configuration for Antigravity 2.0 Desktop App
+# Place at: %USERPROFILE%\.serena\serena_config.yml (or ~/.serena/serena_config.yml)
+#
+# Why read-only?
+# All file edits must flow through Antigravity's native write_file / edit_file tools
+# so PreToolUse (safety-guard), PostToolUse (auto-format), and Stop (verification)
+# hooks always enforce guardrails. Serena stays pure semantic LSP navigation.
+
+language_backend: LSP
+agent_interface: tools
+line_ending: native
+
+gui_log_window: false
+web_dashboard: false
+web_dashboard_open_on_launch: false
+
+ignored_paths:
+  - "**/.private/**"
+  - "**/.git/**"
+  - "**/node_modules/**"
+
+# Block all source-mutating, shell-execution, and dashboard tools at the MCP boundary
+excluded_tools:
+  - replace_content
+  - replace_in_files
+  - replace_symbol_body
+  - insert_after_symbol
+  - insert_before_symbol
+  - rename_symbol
+  - safe_delete_symbol
+  - replace_lines
+  - insert_at_line
+  - delete_lines
+  - create_text_file
+  - execute_shell_command
+  - open_dashboard
+
+included_optional_tools: []
+fixed_tools: []
+excluded_apis: []
+included_apis: []
+
+# Remove `editing` from base_modes so Serena boots in pure read-only interactive/planning mode
+base_modes:
+  - interactive
+default_modes:
+
+default_max_tool_answer_chars: 150000
+token_count_estimator: CHAR_COUNT
+symbol_info_budget: 10
+
+# Centralize per-project Serena metadata outside repository roots (keeps git working trees clean)
+# install.ps1 expands {{USERPROFILE_POSIX}} to e.g. C:/Users/<you>
+project_serena_folder_location: "{{USERPROFILE_POSIX}}/.serena/projects/$projectFolderName"
+
+trusted_project_path_patterns: []
+projects: []

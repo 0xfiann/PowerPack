@@ -1,0 +1,197 @@
+<#
+.SYNOPSIS
+  Installs Antigravity Extreme Powerpack v4.2 for Google Antigravity 2.0 Desktop App on Windows.
+
+.DESCRIPTION
+  1. Installs the `extreme-powerpack` plugin into `%USERPROFILE%\.gemini\config\plugins\extreme-powerpack`.
+  2. Resolves absolute `node.exe` and plugin paths inside `hooks.json` and `mcp_config.json`.
+  3. Optionally installs sanitized global MCP templates (`chrome-devtools`, read-only `serena`, headless `playwright`)
+     and `%USERPROFILE%\.serena\serena_config.yml` (with `.bak` backups of any existing configs).
+  4. Optionally applies Windows NTFS Git performance settings (`core.fscache`, `core.preloadindex`,
+     `core.fsmonitor`, `feature.manyFiles`, `fetch.parallel=0`, and Win10-safe `core.symlinks=false`).
+
+.EXAMPLE
+  .\install.ps1
+  .\install.ps1 -InstallGlobalMcp -TuneGit
+  .\install.ps1 -DryRun
+#>
+[CmdletBinding()]
+param(
+  [switch]$InstallGlobalMcp,
+  [switch]$TuneGit,
+  [switch]$Force,
+  [switch]$DryRun
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+$RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+$UserHome = $env:USERPROFILE
+$UserHomePosix = $UserHome.Replace("\", "/")
+$GeminiConfigDir = Join-Path $UserHome ".gemini\config"
+$PluginDest = Join-Path $GeminiConfigDir "plugins\extreme-powerpack"
+$SerenaConfigDir = Join-Path $UserHome ".serena"
+
+function Resolve-NodeExe {
+  $cmd = Get-Command node.exe -ErrorAction SilentlyContinue
+  if ($cmd) { return $cmd.Source }
+  $defaultNode = "C:\Program Files\nodejs\node.exe"
+  if (Test-Path $defaultNode) { return $defaultNode }
+  throw "node.exe was not found on PATH. Install Node.js 20+ (https://nodejs.org) first."
+}
+
+function Resolve-BrowserExe {
+  $candidates = @(
+    "C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe",
+    "C:\Program Files\Google\Chrome\Application\chrome.exe",
+    "C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+    "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+  )
+  foreach ($c in $candidates) {
+    if (Test-Path $c) { return $c }
+  }
+  return "C:\Program Files\Google\Chrome\Application\chrome.exe"
+}
+
+function Resolve-NpmGlobalRoot {
+  try {
+    $npmRoot = (npm root -g 2>$null).Trim()
+    if ($npmRoot) { return $npmRoot }
+  } catch {
+    # Fallback below
+  }
+  return Join-Path $env:APPDATA "npm\node_modules"
+}
+
+function Backup-IfExists([string]$Path) {
+  if (Test-Path $Path) {
+    $bak = "$Path.bak"
+    if (-not $DryRun) {
+      Copy-Item -Force $Path $bak
+    }
+    Write-Host "[backup] $Path -> $bak" -ForegroundColor DarkGray
+  }
+}
+
+function Expand-Template([string]$Text, [hashtable]$Vars) {
+  $out = $Text
+  foreach ($k in $Vars.Keys) {
+    $out = $out.Replace($k, $Vars[$k])
+  }
+  return $out
+}
+
+$NodeExe = Resolve-NodeExe
+$BrowserExe = Resolve-BrowserExe
+$NpmGlobalRoot = Resolve-NpmGlobalRoot
+$TempDir = $env:TEMP
+
+Write-Host ""
+Write-Host "=== Antigravity Extreme Powerpack v4.2 Installer ===" -ForegroundColor Cyan
+Write-Host "  Node.js : $NodeExe"
+Write-Host "  Browser : $BrowserExe"
+Write-Host "  Plugin  : $PluginDest"
+Write-Host "  DryRun  : $DryRun"
+Write-Host ""
+
+# 1. Copy plugin files
+if ($DryRun) {
+  Write-Host "[dry-run] Would copy plugin/ -> $PluginDest" -ForegroundColor Yellow
+} else {
+  New-Item -ItemType Directory -Force -Path $PluginDest | Out-Null
+  if ((Test-Path (Join-Path $PluginDest "rules\SOUL.md")) -and -not $Force) {
+    Backup-IfExists (Join-Path $PluginDest "rules\SOUL.md")
+    Write-Host "[note] Existing SOUL.md backed up before update. Use -Force to skip notices." -ForegroundColor Yellow
+  }
+  Copy-Item -Recurse -Force (Join-Path $RepoRoot "plugin\*") $PluginDest
+}
+
+# 2. Pin absolute node.exe in hooks.json and resolve plugin mcp_config.json
+$NodeJsonEscaped = $NodeExe.Replace("\", "\\")
+$PluginRootPosix = $PluginDest.Replace("\", "/")
+
+$HooksPath = Join-Path $PluginDest "hooks.json"
+$PluginMcpPath = Join-Path $PluginDest "mcp_config.json"
+
+if (-not $DryRun) {
+  $hooksRaw = Get-Content -Raw -Encoding UTF8 $HooksPath
+  $pinnedNodeCmd = '\"' + $NodeJsonEscaped + '\" ./scripts/'
+  $hooksPinned = $hooksRaw.Replace("node ./scripts/", $pinnedNodeCmd)
+  Set-Content -Path $HooksPath -Value $hooksPinned -Encoding UTF8 -NoNewline
+
+  $pluginMcpRaw = Get-Content -Raw -Encoding UTF8 $PluginMcpPath
+  $pluginMcpResolved = Expand-Template $pluginMcpRaw @{
+    "{{NODE_EXE}}"    = $NodeJsonEscaped
+    "{{PLUGIN_ROOT}}" = $PluginRootPosix
+  }
+  Set-Content -Path $PluginMcpPath -Value $pluginMcpResolved -Encoding UTF8 -NoNewline
+
+  # Verify generated JSON
+  $null = Get-Content -Raw $HooksPath | ConvertFrom-Json
+  $null = Get-Content -Raw $PluginMcpPath | ConvertFrom-Json
+  Write-Host "[ok] Plugin installed and JSON validated ($PluginDest)" -ForegroundColor Green
+}
+
+# 3. Optional Global MCP + Read-Only Serena config
+if ($InstallGlobalMcp) {
+  $GlobalMcpDest = Join-Path $GeminiConfigDir "mcp_config.json"
+  $SerenaDest = Join-Path $SerenaConfigDir "serena_config.yml"
+
+  $mcpVars = @{
+    "{{NODE_EXE}}"        = $NodeJsonEscaped
+    "{{NPM_GLOBAL_ROOT}}" = $NpmGlobalRoot.Replace("\", "\\")
+    "{{BROWSER_EXE}}"     = $BrowserExe.Replace("\", "\\")
+    "{{USERPROFILE}}"     = $UserHome.Replace("\", "\\")
+    "{{TEMP_DIR}}"        = $TempDir.Replace("\", "\\")
+  }
+  $serenaVars = @{
+    "{{USERPROFILE_POSIX}}" = $UserHomePosix
+  }
+
+  if ($DryRun) {
+    Write-Host "[dry-run] Would write $GlobalMcpDest and $SerenaDest" -ForegroundColor Yellow
+  } else {
+    New-Item -ItemType Directory -Force -Path $GeminiConfigDir, $SerenaConfigDir | Out-Null
+    Backup-IfExists $GlobalMcpDest
+    Backup-IfExists $SerenaDest
+
+    $globalMcpRaw = Get-Content -Raw -Encoding UTF8 (Join-Path $RepoRoot "templates\mcp_config.example.json")
+    Set-Content -Path $GlobalMcpDest -Value (Expand-Template $globalMcpRaw $mcpVars) -Encoding UTF8 -NoNewline
+    $null = Get-Content -Raw $GlobalMcpDest | ConvertFrom-Json
+
+    $serenaRaw = Get-Content -Raw -Encoding UTF8 (Join-Path $RepoRoot "templates\serena_config.example.yml")
+    Set-Content -Path $SerenaDest -Value (Expand-Template $serenaRaw $serenaVars) -Encoding UTF8 -NoNewline
+    Write-Host "[ok] Global MCP config & read-only Serena config installed" -ForegroundColor Green
+  }
+}
+
+# 4. Optional Windows NTFS Git Tuning
+if ($TuneGit) {
+  $gitSettings = @(
+    @("core.fscache", "true"),
+    @("core.preloadindex", "true"),
+    @("core.fsmonitor", "true"),
+    @("feature.manyFiles", "true"),
+    @("fetch.parallel", "0"),
+    @("core.symlinks", "false")
+  )
+  foreach ($pair in $gitSettings) {
+    if ($DryRun) {
+      Write-Host "[dry-run] git config --global $($pair[0]) $($pair[1])" -ForegroundColor Yellow
+    } else {
+      git config --global $pair[0] $pair[1]
+    }
+  }
+  if (-not $DryRun) {
+    Write-Host "[ok] Windows NTFS Git settings applied (core.symlinks=false for Win10 safety)" -ForegroundColor Green
+  }
+}
+
+Write-Host ""
+Write-Host "Next steps:" -ForegroundColor Cyan
+Write-Host "  1. Restart Antigravity 2.0 Desktop App (or reload plugins & MCP servers)."
+Write-Host "  2. Customize your persona in: $PluginDest\rules\SOUL.md"
+Write-Host "  3. Set Permission Preset to 'Turbo' (safety-guard.mjs enforces hard guardrails)."
+Write-Host "  4. Optional: set `$env:AGY_OFFLIMITS_PATHS for private folders you want blocked."
+Write-Host ""

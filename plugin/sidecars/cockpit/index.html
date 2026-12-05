@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Extreme Cockpit v4.2</title>
+  <style>
+    :root {
+      --bg: var(--background, #0b1120);
+      --fg: var(--foreground, #e2e8f0);
+      --muted: var(--muted-foreground, #94a3b8);
+      --surface: var(--card, #111827);
+      --border: var(--card-border, rgba(148, 163, 184, 0.2));
+      --accent: var(--primary, #38bdf8);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    button {
+      background: var(--surface);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .card h3 {
+      margin: 0 0 8px 0;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .meter {
+      height: 8px;
+      background: rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .meter-fill {
+      height: 100%;
+      background: var(--ok);
+      transition: width 0.25s ease;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.warn { background: var(--warn); }
+    .dot.danger { background: var(--danger); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      text-align: left;
+      padding: 5px 4px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11.5px;
+    }
+    .meta { color: var(--muted); font-size: 11px; }
+    .corr-list {
+      margin: 8px 0 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .corr-item {
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(148, 163, 184, 0.05);
+    }
+    .corr-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .corr-body {
+      font-size: 12px;
+      word-break: break-word;
+    }
+    .section-sub {
+      margin: 10px 0 4px 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <span class="title">Extreme Powerpack</span>
+      <span id="versionBadge" class="badge">v4.2.0 Autonomous</span>
+    </div>
+    <button id="refreshBtn" type="button">Refresh</button>
+  </div>
+
+  <div class="card">
+    <h3>Rules Budget (SOUL.md + AGENTS.md)</h3>
+    <div id="budgetText">Loading...</div>
+    <div class="meter"><div id="budgetBar" class="meter-fill" style="width: 0%"></div></div>
+    <div id="budgetMeta" class="meta">Healthy target &lt;= 12,000 B combined • Per-file system cap: 24,000 B</div>
+  </div>
+
+  <div class="card">
+    <h3>Python SDK &amp; MCP Servers</h3>
+    <div id="sdkMcpBox" class="chips"></div>
+    <div id="sdkMcpHint" class="meta" style="margin-top:6px;"></div>
+  </div>
+
+  <div class="card">
+    <h3>Fast CLI Arsenal (Windows 10)</h3>
+    <div id="cliBox" class="chips"></div>
+    <div id="cliHint" class="meta" style="margin-top:6px;"></div>
+  </div>
+
+  <div class="card">
+    <h3>4-Layer Lifecycle Hooks</h3>
+    <div id="hooksBox" class="chips"></div>
+  </div>
+
+  <div class="card">
+    <h3>Active Subagents &amp; Progressive Skills</h3>
+    <div id="capBox" class="chips"></div>
+  </div>
+
+  <div class="card">
+    <h3>Self-Learning Transcript Digest (14 Days)</h3>
+    <div id="learnerMeta" class="meta" style="margin-bottom:6px;"></div>
+    <table>
+      <thead>
+        <tr><th>Tool</th><th>Root-Cause Signature</th><th>Hits</th></tr>
+      </thead>
+      <tbody id="sigBody"></tbody>
+    </table>
+    <div class="section-sub">Recent User Corrections</div>
+    <ul id="corrList" class="corr-list"></ul>
+  </div>
+
+  <script>
+    function esc(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function loadData(force = false) {
+      const btn = document.getElementById('refreshBtn');
+      btn.textContent = '...';
+      try {
+        const res = await fetch('/api/telemetry' + (force ? '?refresh=1' : ''));
+        const d = await res.json();
+
+        document.getElementById('versionBadge').textContent = `v${d.version || '4.2.0'} Autonomous`;
+
+        const b = d.ruleBudget || { files: [], bytes: 0, targetMaxBytes: 12000, hardCapBytes: 24000, percentOfHardCap: 0 };
+        const breakdown = Array.isArray(b.files) && b.files.length
+          ? ' (' + b.files.map((f) => `${f.name}: ${f.bytes.toLocaleString()} B`).join(' + ') + ')'
+          : '';
+        document.getElementById('budgetText').textContent =
+          `${b.bytes.toLocaleString()} B combined${breakdown}`;
+        const bar = document.getElementById('budgetBar');
+        bar.style.width = Math.min(100, b.percentOfHardCap) + '%';
+        bar.style.background = b.status === 'over_cap' ? 'var(--danger)' : (b.bytes <= b.targetMaxBytes ? 'var(--ok)' : 'var(--warn)');
+
+        const sdk = d.pythonSdk || {};
+        const mcp = d.mcpServers || {};
+        const primaryServers = mcp.servers || [];
+        const ecoServers = mcp.ecosystemServers || [];
+        const extraEco = ecoServers.filter((s) => s.scope !== 'extreme-powerpack' && s.scope !== 'global');
+
+        const sdkMcpChips = [
+          `<span class="chip" title="${esc(sdk.modulePath || sdk.error || '')}"><span class="dot ${sdk.installed ? 'ok' : 'danger'}"></span><code>google.antigravity</code> ${sdk.installed ? esc(sdk.sdkVersion || 'installed') : 'missing'}</span>`,
+          `<span class="chip"><span class="dot ${(mcp.count || 0) > 0 ? 'ok' : 'warn'}"></span>Core MCP: <strong>${esc(mcp.count || 0)}</strong> • Ecosystem: <strong>${esc(mcp.ecosystemCount ?? mcp.count ?? 0)}</strong></span>`,
+          ...primaryServers.map((s) =>
+            `<span class="chip" title="${esc(s.scope)} (${esc(s.transport)})"><span class="dot ok"></span><code>${esc(s.name)}</code> (${esc(s.transport)})</span>`
+          ),
+          ...extraEco.map((s) =>
+            `<span class="chip" title="${esc(s.scope)}"><span class="dot ok"></span><code>${esc(s.name)}</code> (${esc(s.scope.replace('plugin:', ''))})</span>`
+          ),
+        ];
+        document.getElementById('sdkMcpBox').innerHTML = sdkMcpChips.join('');
+        document.getElementById('sdkMcpHint').textContent = sdk.installed
+          ? `Python ${sdk.pythonVersion || ''} (${sdk.pythonExecutable || ''}) • Ecosystem MCP total: ${mcp.ecosystemCount ?? mcp.count ?? 0}`
+          : `Python SDK missing: ${sdk.error || 'unknown error'}`;
+
+        let needRestart = false;
+        document.getElementById('cliBox').innerHTML = (d.cliTools || []).map((t) => {
+          if (t.installed && !t.activeInProcess) needRestart = true;
+          const cls = t.activeInProcess ? 'ok' : (t.installed ? 'warn' : 'danger');
+          const label = t.activeInProcess
+            ? ''
+            : (t.inLocalBin ? ' (.local/bin • restart PATH)' : (t.installed ? ' (restart pending)' : ' (missing)'));
+          return `<span class="chip" title="${esc(t.path || '')}"><span class="dot ${cls}"></span><code>${esc(t.name)}</code>${esc(label)}</span>`;
+        }).join('');
+        document.getElementById('cliHint').textContent = needRestart
+          ? 'Yellow = installed (Registry PATH or %USERPROFILE%\\.local\\bin); restart Antigravity once to refresh parent process PATH.'
+          : 'All CLI binaries are active in current process PATH.';
+
+        document.getElementById('hooksBox').innerHTML = (d.hooks || []).map((h) =>
+          `<span class="chip"><span class="dot ${h.enabled ? 'ok' : 'warn'}"></span><code>${esc(h.name)}</code> (${esc((h.events || []).join(', '))})</span>`
+        ).join('');
+
+        const caps = [
+          ...(d.agents || []).map((a) => `<span class="chip">Agent: <code>${esc(a)}</code></span>`),
+          ...(d.skills || []).map((s) => `<span class="chip">Skill: <code>${esc(s)}</code></span>`),
+        ];
+        document.getElementById('capBox').innerHTML = caps.join('');
+
+        const lr = d.learner || {};
+        document.getElementById('learnerMeta').textContent =
+          `Scanned ${lr.transcripts_scanned || 0} sessions • ${lr.tool_failures_count || 0} tool failures • ${lr.user_corrections_count || 0} user corrections`;
+        const rows = (lr.top_signatures || []).slice(0, 8);
+        const tbody = document.getElementById('sigBody');
+        tbody.innerHTML = rows.length
+          ? rows.map((r) => `<tr><td><code>${esc(r.tool)}</code></td><td><code>${esc(r.signature)}</code></td><td>${esc(r.count)}</td></tr>`).join('')
+          : '<tr><td colspan="3" class="meta">No recurring tool errors recorded.</td></tr>';
+
+        const corrs = (lr.user_corrections || []).slice(0, 8);
+        const corrEl = document.getElementById('corrList');
+        corrEl.innerHTML = corrs.length
+          ? corrs.map((c) => {
+              const conv = String(c.conversation_id || '').slice(0, 8);
+              const tools = Array.isArray(c.preceding_tools) && c.preceding_tools.length
+                ? c.preceding_tools.join(', ')
+                : 'none';
+              return `<li class="corr-item">
+                <div class="corr-head">
+                  <span><code>${esc(conv)}#step-${esc(c.step_index)}</code> • prior: <code>${esc(tools)}</code></span>
+                  <span>${esc(String(c.created_at || '').replace('T', ' ').replace('Z', ''))}</span>
+                </div>
+                <div class="corr-body">${esc(c.user_text)}</div>
+              </li>`;
+            }).join('')
+          : '<li class="meta">No user corrections detected in the last 14 days.</li>';
+      } catch (e) {
+        document.getElementById('budgetText').textContent = 'Failed to load telemetry: ' + e.message;
+      } finally {
+        btn.textContent = 'Refresh';
+      }
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', () => loadData(true));
+    loadData(false);
+    setInterval(() => loadData(false), 30000);
+  </script>
+</body>
+</html>

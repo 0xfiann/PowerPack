@@ -1,0 +1,52 @@
+{
+  "mcpServers": {
+    "chrome-devtools": {
+      "command": "{{NODE_EXE}}",
+      "args": [
+        "{{NPM_GLOBAL_ROOT}}\\chrome-devtools-mcp\\out\\Default\\gen\\src\\bin\\chrome-devtools-mcp.js",
+        "--executablePath",
+        "{{BROWSER_EXE}}",
+        "--categoryExtensions",
+        "--no-usage-statistics",
+        "--no-performance-crux"
+      ]
+    },
+    "serena": {
+      "command": "{{USERPROFILE}}\\.local\\bin\\serena.exe",
+      "args": [
+        "start-mcp-server",
+        "--context",
+        "antigravity",
+        "--agent-interface",
+        "tools",
+        "--mode",
+        "planning",
+        "--enable-web-dashboard",
+        "False",
+        "--enable-gui-log-window",
+        "False"
+      ],
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    },
+    "playwright": {
+      "command": "{{NODE_EXE}}",
+      "args": [
+        "{{NPM_GLOBAL_ROOT}}\\@playwright\\mcp\\cli.js",
+        "--executable-path",
+        "{{BROWSER_EXE}}",
+        "--headless",
+        "--isolated",
+        "--output-dir",
+        "{{TEMP_DIR}}\\playwright-mcp",
+        "--codegen",
+        "typescript",
+        "--redact-url-params",
+        "access_token,token,api_key,code,secret,key"
+      ]
+    }
+  }
+}

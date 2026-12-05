@@ -1,0 +1,23 @@
+{
+  "command": "node",
+  "args": [
+    "main.mjs"
+  ],
+  "restart_policy": "always",
+  "display_name": "Extreme Cockpit",
+  "description": "Live telemetry panel for Extreme Powerpack v4.2: 12-CLI arsenal, Python SDK, 6 ecosystem MCP servers (Extreme-Ops, Chrome DevTools, Serena LSP, Playwright, Context7, Canva), SOUL.md + AGENTS.md budget gauge, 4-layer hooks, 5 subagents, 11 skills, and self-learning digest.",
+  "has_web_ui": true,
+  "agent_permissions": {
+    "allows_user_interactions": false
+  },
+  "ui_config": {
+    "display_name": "Extreme Cockpit",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "Extreme Cockpit"
+      }
+    ]
+  }
+}

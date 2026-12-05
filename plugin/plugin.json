@@ -1,0 +1,12 @@
+{
+  "name": "extreme-powerpack",
+  "displayName": "Extreme Powerpack v4.2",
+  "version": "4.2.0",
+  "description": "SOUL-enforced zero-slash Antigravity 2.0 Desktop App OS: 4-layer node.exe-pinned hooks (SessionStart + PreToolUse Shield + PostToolUse Auto-Formatter + Stop Verification/Secret Gate), global Chrome DevTools + read-only Serena LSP + isolated Playwright E2E MCPs, 5 subagents (repo-researcher on flash, code-reviewer & security-auditor on pro, architect & debugger), 11 progressive skills (including native spec-and-plan and code-simplification-and-owasp), 5-tool extreme-ops MCP App server, and Extreme Cockpit v4.2 sidecar.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Audit system arsenal, 6 ecosystem MCP servers (Chrome DevTools, Serena, Playwright, Extreme-Ops, Context7, Canva), and 4-layer hooks with extreme-ops",
+    "Scaffold a new TypeScript/Python/Web3 project with a clean <60-line English AGENTS.md and .agents/rules",
+    "Activate Serena LSP on the workspace and map symbol references with repo-researcher and architect"
+  ]
+}

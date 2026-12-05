@@ -1,0 +1,183 @@
+<div align="center">
+
+# Antigravity Extreme Powerpack `v4.2`
+
+**A deterministic, zero-slash Autonomous Engineering OS for Google Antigravity 2.0 Desktop App.**
+
+4-layer `node.exe` guardrails that make `Turbo` mode genuinely safe · Read-only Serena LSP · Global MCP topology under the 64-character ceiling · Model-pinned subagents (`Flash` / `Pro`) · 11 progressive skills · Live `Extreme Cockpit` telemetry.
+
+[![Version](https://img.shields.io/badge/version-4.2.0-38bdf8?style=flat-square)](plugin/plugin.json)
+[![Antigravity](https://img.shields.io/badge/Antigravity-2.0%20Desktop%20App-22c55e?style=flat-square)](#quick-start)
+[![Hooks](https://img.shields.io/badge/hooks-4--Layer%20Deterministic-a855f7?style=flat-square)](#4-layer-deterministic-hook-pipeline)
+[![Rules Budget](https://img.shields.io/badge/always--on%20budget-%3C%3D%2012%20KB-4ade80?style=flat-square)](#3-tier-memory-budget--token-discipline)
+[![License: MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](LICENSE)
+
+<br />
+
+<img src="assets/architecture-motion.gif" alt="Zero-Slash Autonomous Routing and Multi-Model Orchestration" width="100%" />
+
+</div>
+
+---
+
+## Why This Exists
+
+Out of the box, running **Google Antigravity 2.0 Desktop App** at high speed forces an ugly trade-off: stay in **Request Review** and click approve fifty times per feature, or switch to **Turbo** and risk accidental `.git/hooks` mutations, leaked secrets, blanket `git add .`, or silently dropped MCP tools.
+
+**Extreme Powerpack v4.2** fixes the Desktop App's real runtime bottlenecks and wraps `Turbo` mode in **zero-token, local `node.exe` deterministic hooks**:
+
+| Problem in Stock Antigravity 2.0 | How Extreme Powerpack v4.2 Fixes It |
+| :--- | :--- |
+| **Silent 64-char MCP tool drops** (`mcp_<plugin>_<server>_<tool>` > 64 chars drops tools like `performance_analyze_insight`) | Moves `chrome-devtools`, `serena`, and `playwright` to global `~/.gemini/config/mcp_config.json` (max `47` chars — **38/38** DevTools active). |
+| **External LSP write tools bypass hooks** (Serena's `replace_symbol_body` edits files outside `PreToolUse`/`PostToolUse`) | Locks Serena to read-only LSP (`--context antigravity --mode planning` + 13 `excluded_tools`), routing all edits through native `write_file`/`edit_file`. |
+| **`Turbo` mode has no hard local brake** (risks `.git/` RCE, `.env` overwrites, `git add .`, raw secrets, or `del /s /q`) | Enforces a `PreToolUse` shield (`safety-guard.mjs`) tested across **18 adversarial cases** — hard-blocks critical mutations and `force_ask`s risky ones. |
+| **Spaced Windows paths break `.cmd` formatters** (`cmd.exe /c` quote-stripping silently kills Biome/Prettier) | Uses `windowsVerbatimArguments: true` in `post-edit-format.mjs` and `stop-verification-gate.mjs` + `payload.cwd` relative path resolution. |
+| **Windows 10 `core.symlinks=true` breaks worktrees** when Developer Mode is OFF (`EPERM`) | `install.ps1 -TuneGit` applies NTFS acceleration (`fscache`, `preloadindex`, `fsmonitor`, `manyFiles`) with Win10-safe `core.symlinks=false`. |
+| **Always-on prompt bloat** from dozens of overlapping skills and unchecked rules | Strict **3-tier memory budget** (`SOUL.md + AGENTS.md <= 12 KB`), 11 progressive on-demand skills, and `Flash`/`Pro` subagent model pinning. |
+
+---
+
+## 4-Layer Deterministic Hook Pipeline
+
+Every hook runs locally via `node.exe` (**0 LLM tokens consumed** unless a real syntax or secret failure requires self-correction).
+
+<p align="center">
+  <img src="assets/hooks-pipeline.gif" alt="4-Layer Deterministic Hook Lifecycle" width="100%" />
+</p>
+
+| Layer | Hook Event | Script | Deterministic Responsibility |
+| :--- | :--- | :--- | :--- |
+| **1. Boot** | `SessionStart` | [`session-context-loader.mjs`](plugin/scripts/session-context-loader.mjs) | Injects active Git branch, HEAD SHA, dirty file summary, recent commits, and local `.agents/` presence on turn 0. |
+| **2. Shield** | `PreToolUse` | [`safety-guard.mjs`](plugin/scripts/safety-guard.mjs) | Hard-**`deny`**s `.git/`, `node_modules/`, `vendor/`, `.private/`, `AGY_OFFLIMITS_PATHS`, raw PEM/hex/PAT/API keys, `git add .`/`-A`/`-u`, Serena write tools, Unix bashisms on PowerShell, and `cmd.exe`/`Remove-Item` root/home wipes. Returns **`force_ask`** on existing `.env` overwrites, `git reset --hard`, `git push --force`, `DROP TABLE`, and `playwright_browser_run_code_unsafe`. |
+| **3. Polish** | `PostToolUse` | [`post-edit-format.mjs`](plugin/scripts/post-edit-format.mjs) | Formats modified workspace files in-place (`ruff format --no-cache` for `.py`; workspace-local `biome`/`prettier` for `.ts/.tsx/.js/.jsx/.css/.json/.md`) with `windowsVerbatimArguments: true` for spaced Windows paths. |
+| **4. Gate** | `Stop` | [`stop-verification-gate.mjs`](plugin/scripts/stop-verification-gate.mjs) | Blocks premature turn completion (`decision: "continue"`) if changed files fail `node --check`, zero-bytecode Python AST compile + `ruff check --select E9,F63,F7,F82`, `JSON.parse`, Secret Leak Gate, or opt-in `AGY_STOP_RUN_TYPECHECK=1` (`bun`/`pnpm`/`yarn`/`npm`). |
+
+---
+
+## Global MCP Topology & Extreme Cockpit Telemetry
+
+<p align="center">
+  <img src="assets/mcp-stack-motion.gif" alt="64-Char MCP Ceiling Fix, Read-Only Serena LSP, and Extreme Cockpit v4.2" width="100%" />
+</p>
+
+### How the Control Plane Connects Everything
+
+```mermaid
+flowchart LR
+    U["Natural Language Prompt"] --> R["AGENTS.md Router + SOUL.md<br/>(<= 12 KB Always-On)"]
+    R --> M["Global MCP Stack (<= 64 chars)<br/>serena RO · chrome-devtools · playwright · context7"]
+    R --> A["5 Model-Pinned Subagents<br/>repo-researcher (Flash) · reviewers (Pro)"]
+    R --> S["11 Progressive Skills<br/>spec-and-plan · tdd · owasp · web3 · debug"]
+    M --> N["Native write_file / edit_file"]
+    N --> H["4-Layer Local node.exe Hooks<br/>SessionStart -> Safety Guard -> Formatter -> Stop Gate"]
+    H --> C["Extreme Cockpit Sidecar + extreme-ops MCP<br/>Live Arsenal, Budget & Self-Learning Telemetry"]
+```
+
+---
+
+## Capabilities Included
+
+### 5 Model-Pinned Read-Only Subagents ([`plugin/agents/`](plugin/agents))
+| Subagent | Pinned Model | Role |
+| :--- | :--- | :--- |
+| **`repo-researcher`** | `flash` | High-speed codebase scout returning `<400`-word exact `file:line` maps without bloating main context. |
+| **`code-reviewer`** | `pro` | Adversarial diff/PR auditor hunting logic bugs, race conditions, precision errors, and missing tests. |
+| **`security-auditor`** | `pro` | Offensive threat auditor for AuthN/AuthZ, OWASP Top 10 sinks, SSRF, Web3/DeFi invariants, and secret exposure. |
+| **`architect`** | `inherit` | Rapid codebase topology mapper, dependency blast-radius analyst, and lightweight system designer. |
+| **`debugger`** | `inherit` | Competing-hypotheses root-cause investigator (`Trigger -> Propagation -> Fault Site`) before patching. |
+
+### 11 Progressive Domain Skills ([`plugin/skills/`](plugin/skills))
+- **Engineering Workflow**: `spec-and-plan` (Socratic design + Red-Green-Refactor plans + PowerShell worktrees) · `tdd-feature` · `code-simplification-and-owasp` (Anti-Rationalization gates, Chesterton's Fence, Rule of 500, OWASP Top 10) · `pr-review` · `deep-debug` · `codebase-map` · `parallel-orchestrator` · `self-evolve`
+- **Specialized Domains**: `web3-defi-engineering` · `api-network-recon` · `browser-extension-dev`
+
+### 5-Tool `extreme-ops` MCP Server + `Extreme Cockpit` Sidecar
+- `check_system_arsenal` — audits 12 fast CLIs, Python SDK, rules byte budget, 4 hooks, ecosystem MCPs, skills, and subagents.
+- `mine_session_learnings` — scans recent Antigravity transcripts for repeated tool failures and user corrections.
+- `scaffold_workspace_agents` — installs 4 starter rules (`typescript-web.md`, `python-fast.md`, `ui-popup-consistency.md`, `verification-and-e2e.md`) into any project's `.agents/rules/`.
+- `scaffold_project_doc` — auto-detects stack (`Foundry`, `Bun`/`Node`, `uv`/`Python`, `Cargo`) and generates a `<60`-line root `AGENTS.md`.
+- `verify_workspace_health` — runs deterministic syntax/AST/Ruff/JSON verification on modified files.
+
+---
+
+## Quick Start
+
+### Prerequisites
+- **Google Antigravity 2.0 Desktop App** (Windows 10/11)
+- **Node.js 20+** (`node.exe` on `PATH`)
+- *(Recommended fast CLI stack)*: `git`, `python` 3.12+, `uv` + `ruff`, `rg` (ripgrep), `fd`, `ast-grep`, `jq`, `bun`
+- *(Optional global MCP servers)*:
+  ```powershell
+  uv tool install serena-agent
+  npm install -g chrome-devtools-mcp @playwright/mcp
+  ```
+
+### Install in 1 Command (Windows PowerShell)
+
+```powershell
+git clone https://github.com/0xfiann/antigravity-extreme-powerpack.git
+cd antigravity-extreme-powerpack
+
+# Full install: plugin + pinned node.exe hooks + global MCP templates + Win10 Git NTFS tuning
+.\install.ps1 -InstallGlobalMcp -TuneGit
+```
+
+> **Preview without changing files:** Run `.\install.ps1 -InstallGlobalMcp -TuneGit -DryRun`.  
+> Existing configs (`mcp_config.json`, `serena_config.yml`, `SOUL.md`) are automatically backed up to `*.bak` before writing.
+
+### Post-Install (30 Seconds)
+1. **Restart Antigravity 2.0 Desktop App** (or reload plugins & MCP servers).
+2. **Switch Permission Preset to `Turbo`** (bottom chat permissions picker or **Settings -> General -> Global Permissions -> Permission Preset -> Turbo**). `safety-guard.mjs` enforces your hard boundaries automatically.
+3. **Personalize your operator persona** in `%USERPROFILE%\.gemini\config\plugins\extreme-powerpack\rules\SOUL.md`.
+4. *(Optional)* Set custom protected folders that the agent must never read or mutate:
+   ```powershell
+   [Environment]::SetEnvironmentVariable("AGY_OFFLIMITS_PATHS", "PrivateVault,SecretsBackup", "User")
+   ```
+
+---
+
+## 3-Tier Memory Budget & Token Discipline
+
+| Tier | Where It Lives | Token Impact |
+| :--- | :--- | :--- |
+| **Tier 1 · Always-On** | `rules/SOUL.md` + `rules/AGENTS.md` | Combined **`<= 12,000` bytes** (~3K prompt-cached tokens). |
+| **Tier 2 · Progressive** | `skills/*/SKILL.md` + `.agents/rules/*.md` | `0` body tokens until matched by intent or file glob. |
+| **Tier 3 · Isolated** | `repo-researcher` (`flash`) & `auditors` (`pro`) | Heavy reads stay in isolated contexts; **Direct Override** (*"do it directly"* / *"no subagents"*) forces single-turn native execution whenever you want minimal token spend. |
+
+---
+
+## Repository Structure
+
+```text
+antigravity-extreme-powerpack/
+├── install.ps1                    # Automated Windows installer with backup & path expansion
+├── plugin/                        # Self-contained extreme-powerpack v4.2 plugin
+│   ├── plugin.json                # Plugin manifest
+│   ├── hooks.json                 # 4-layer lifecycle hooks
+│   ├── mcp_config.json            # extreme-ops MCP server definition
+│   ├── rules/                     # Always-on SOUL.md + AGENTS.md (<= 12 KB combined)
+│   ├── scripts/                   # 4 hook scripts + transcript learner + parallel workflow
+│   ├── agents/                    # 5 model-pinned specialists (Flash / Pro / Inherit)
+│   ├── skills/                    # 11 progressive engineering & domain playbooks
+│   ├── starter-rules/             # 4 workspace .agents/rules/ templates
+│   ├── mcp/                       # extreme-ops-server.mjs (SEP-1865 MCP App)
+│   └── sidecars/cockpit/          # Extreme Cockpit v4.2 Auxiliary Side Pane
+├── templates/                     # Sanitized global Desktop App configs
+│   ├── mcp_config.example.json    # Global chrome-devtools + read-only serena + playwright
+│   └── serena_config.example.yml  # Read-only Serena LSP config (no secrets)
+└── assets/                        # Animated motion architecture diagrams
+```
+
+---
+
+## Privacy & Security
+
+This public repository contains **zero hardcoded user paths, personal vaults, credentials, or auth secrets**:
+- Home directories resolve dynamically via `os.homedir()` / `%USERPROFILE%`.
+- Private folder boundaries are configurable via `AGY_OFFLIMITS_PATHS` (in addition to `.private/` by default).
+- Every script is verified with `node --check`, JSON schema validation, and secret-pattern scanning before release.
+
+---
+
+## License
+
+[MIT](LICENSE) © 2026 [0xfiann](https://github.com/0xfiann)
