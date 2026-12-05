@@ -165,20 +165,37 @@ if [[ "$DRY_RUN" -eq 0 ]]; then
   echo "[ok] Plugin installed and JSON validated ($PLUGIN_DEST)"
 fi
 
-# 3. Optional Global MCP + Read-Only Serena config
+# 3. Optional Global MCP + Read-Only Serena config (auto-detects installed binaries; preserves existing MCPs)
 if [[ "$INSTALL_GLOBAL_MCP" -eq 1 ]]; then
   GLOBAL_MCP_DEST="$GEMINI_CONFIG_DIR/mcp_config.json"
   SERENA_DEST="$SERENA_CONFIG_DIR/serena_config.yml"
+  CHROME_DEVTOOLS_ENTRY="$NPM_ROOT/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js"
+  PLAYWRIGHT_ENTRY="$NPM_ROOT/@playwright/mcp/cli.js"
+
+  DETECTED=()
+  if [[ -f "$CHROME_DEVTOOLS_ENTRY" && -x "$BROWSER_EXE" ]]; then
+    DETECTED+=("chrome-devtools")
+  else
+    echo "[skip] chrome-devtools not found -> run: npm install -g chrome-devtools-mcp"
+  fi
+  if [[ -x "$SERENA_BIN" ]]; then
+    DETECTED+=("serena")
+  else
+    echo "[skip] serena not found -> run: uv tool install serena-agent"
+  fi
+  if [[ -f "$PLAYWRIGHT_ENTRY" && -x "$BROWSER_EXE" ]]; then
+    DETECTED+=("playwright")
+  else
+    echo "[skip] playwright not found -> run: npm install -g @playwright/mcp"
+  fi
+
+  DETECTED_CSV="$(IFS=,; echo "${DETECTED[*]-}")"
 
   if [[ "$DRY_RUN" -eq 1 ]]; then
-    echo "[dry-run] Would write $GLOBAL_MCP_DEST and $SERENA_DEST"
+    echo "[dry-run] Would merge detected MCPs (${DETECTED_CSV:-none}) into $GLOBAL_MCP_DEST and write $SERENA_DEST"
   else
     mkdir -p "$GEMINI_CONFIG_DIR" "$SERENA_CONFIG_DIR"
-    backup_if_exists "$GLOBAL_MCP_DEST"
     backup_if_exists "$SERENA_DEST"
-
-    CHROME_DEVTOOLS_ENTRY="$NPM_ROOT/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js"
-    PLAYWRIGHT_ENTRY="$NPM_ROOT/@playwright/mcp/cli.js"
 
     NODE_EXE="$NODE_EXE" \
     CHROME_DEVTOOLS_ENTRY="$CHROME_DEVTOOLS_ENTRY" \
@@ -189,27 +206,47 @@ if [[ "$INSTALL_GLOBAL_MCP" -eq 1 ]]; then
     SCRIPT_DIR="$SCRIPT_DIR" \
     GLOBAL_MCP_DEST="$GLOBAL_MCP_DEST" \
     SERENA_DEST="$SERENA_DEST" \
+    DETECTED_CSV="$DETECTED_CSV" \
     "$NODE_EXE" -e '
       const fs = require("node:fs");
       const path = require("node:path");
       const esc = (s) => JSON.stringify(String(s)).slice(1, -1);
 
-      const mcpTpl = fs.readFileSync(path.join(process.env.SCRIPT_DIR, "templates/mcp_config.example.json"), "utf8");
-      const mcpOut = mcpTpl
-        .replace(/\{\{NODE_EXE\}\}/g, esc(process.env.NODE_EXE))
-        .replace(/\{\{CHROME_DEVTOOLS_ENTRY\}\}/g, esc(process.env.CHROME_DEVTOOLS_ENTRY))
-        .replace(/\{\{BROWSER_EXE\}\}/g, esc(process.env.BROWSER_EXE))
-        .replace(/\{\{SERENA_BIN\}\}/g, esc(process.env.SERENA_BIN))
-        .replace(/\{\{PLAYWRIGHT_ENTRY\}\}/g, esc(process.env.PLAYWRIGHT_ENTRY))
-        .replace(/\{\{PLAYWRIGHT_TMP\}\}/g, esc(process.env.PLAYWRIGHT_TMP));
-      JSON.parse(mcpOut);
-      fs.writeFileSync(process.env.GLOBAL_MCP_DEST, mcpOut, "utf8");
-
       const serenaTpl = fs.readFileSync(path.join(process.env.SCRIPT_DIR, "templates/serena_config.example.yml"), "utf8");
-      const serenaOut = serenaTpl.replace(/\{\{USERPROFILE_POSIX\}\}/g, process.env.HOME);
-      fs.writeFileSync(process.env.SERENA_DEST, serenaOut, "utf8");
+      fs.writeFileSync(process.env.SERENA_DEST, serenaTpl.replace(/\{\{USERPROFILE_POSIX\}\}/g, process.env.HOME), "utf8");
+
+      const enabled = new Set((process.env.DETECTED_CSV || "").split(",").filter(Boolean));
+      if (enabled.size === 0) process.exit(0);
+
+      const dest = process.env.GLOBAL_MCP_DEST;
+      if (fs.existsSync(dest)) fs.copyFileSync(dest, dest + ".bak");
+
+      const mcpTpl = fs.readFileSync(path.join(process.env.SCRIPT_DIR, "templates/mcp_config.example.json"), "utf8");
+      const expanded = JSON.parse(
+        mcpTpl
+          .replace(/\{\{NODE_EXE\}\}/g, esc(process.env.NODE_EXE))
+          .replace(/\{\{CHROME_DEVTOOLS_ENTRY\}\}/g, esc(process.env.CHROME_DEVTOOLS_ENTRY))
+          .replace(/\{\{BROWSER_EXE\}\}/g, esc(process.env.BROWSER_EXE))
+          .replace(/\{\{SERENA_BIN\}\}/g, esc(process.env.SERENA_BIN))
+          .replace(/\{\{PLAYWRIGHT_ENTRY\}\}/g, esc(process.env.PLAYWRIGHT_ENTRY))
+          .replace(/\{\{PLAYWRIGHT_TMP\}\}/g, esc(process.env.PLAYWRIGHT_TMP))
+      );
+
+      let cur = { mcpServers: {} };
+      if (fs.existsSync(dest)) {
+        try { cur = JSON.parse(fs.readFileSync(dest, "utf8").replace(/^\uFEFF/, "")); } catch {}
+      }
+      if (!cur.mcpServers || typeof cur.mcpServers !== "object") cur.mcpServers = {};
+      for (const name of enabled) {
+        if (expanded.mcpServers[name]) cur.mcpServers[name] = expanded.mcpServers[name];
+      }
+      fs.writeFileSync(dest, JSON.stringify(cur, null, 2) + "\n", "utf8");
     '
-    echo "[ok] Global MCP config & read-only Serena config installed"
+    if [[ -n "$DETECTED_CSV" ]]; then
+      echo "[ok] Merged detected global MCPs ($DETECTED_CSV) into $GLOBAL_MCP_DEST & wrote $SERENA_DEST"
+    else
+      echo "[note] No optional global MCP binaries detected; skipped modifying $GLOBAL_MCP_DEST (PowerPack plugin still works out of the box)."
+    fi
   fi
 fi
 

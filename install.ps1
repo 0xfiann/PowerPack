@@ -133,42 +133,72 @@ if (-not $DryRun) {
   Write-Host "[ok] Plugin installed and JSON validated ($PluginDest)" -ForegroundColor Green
 }
 
-# 3. Optional Global MCP + Read-Only Serena config
+# 3. Optional Global MCP + Read-Only Serena config (auto-detects installed binaries; preserves existing MCPs)
 if ($InstallGlobalMcp) {
   $GlobalMcpDest = Join-Path $GeminiConfigDir "mcp_config.json"
   $SerenaDest = Join-Path $SerenaConfigDir "serena_config.yml"
 
-  $SerenaBin = Join-Path $UserHome ".local\bin\serena.exe"
+  $SerenaCmd = Get-Command serena.exe -ErrorAction SilentlyContinue
+  $SerenaBin = if ($SerenaCmd) { $SerenaCmd.Source } else { Join-Path $UserHome ".local\bin\serena.exe" }
   $ChromeDevtoolsEntry = Join-Path $NpmGlobalRoot "chrome-devtools-mcp\out\Default\gen\src\bin\chrome-devtools-mcp.js"
   $PlaywrightEntry = Join-Path $NpmGlobalRoot "@playwright\mcp\cli.js"
   $PlaywrightTmp = Join-Path $TempDir "playwright-mcp"
 
+  $hasChromeDevtools = (Test-Path $ChromeDevtoolsEntry) -and (Test-Path $BrowserExe)
+  $hasSerena = Test-Path $SerenaBin
+  $hasPlaywright = (Test-Path $PlaywrightEntry) -and (Test-Path $BrowserExe)
+
   $mcpVars = @{
-    "{{NODE_EXE}}"            = $NodeJsonEscaped
+    "{{NODE_EXE}}"              = $NodeJsonEscaped
     "{{CHROME_DEVTOOLS_ENTRY}}" = $ChromeDevtoolsEntry.Replace("\", "\\")
-    "{{BROWSER_EXE}}"         = $BrowserExe.Replace("\", "\\")
-    "{{SERENA_BIN}}"          = $SerenaBin.Replace("\", "\\")
-    "{{PLAYWRIGHT_ENTRY}}"    = $PlaywrightEntry.Replace("\", "\\")
-    "{{PLAYWRIGHT_TMP}}"      = $PlaywrightTmp.Replace("\", "\\")
+    "{{BROWSER_EXE}}"           = $BrowserExe.Replace("\", "\\")
+    "{{SERENA_BIN}}"            = $SerenaBin.Replace("\", "\\")
+    "{{PLAYWRIGHT_ENTRY}}"      = $PlaywrightEntry.Replace("\", "\\")
+    "{{PLAYWRIGHT_TMP}}"        = $PlaywrightTmp.Replace("\", "\\")
   }
   $serenaVars = @{
     "{{USERPROFILE_POSIX}}" = $UserHomePosix
   }
 
+  $detected = @()
+  if ($hasChromeDevtools) { $detected += "chrome-devtools" } else { Write-Host "[skip] chrome-devtools not found -> run: npm install -g chrome-devtools-mcp" -ForegroundColor DarkYellow }
+  if ($hasSerena) { $detected += "serena" } else { Write-Host "[skip] serena not found -> run: uv tool install serena-agent" -ForegroundColor DarkYellow }
+  if ($hasPlaywright) { $detected += "playwright" } else { Write-Host "[skip] playwright not found -> run: npm install -g @playwright/mcp" -ForegroundColor DarkYellow }
+
   if ($DryRun) {
-    Write-Host "[dry-run] Would write $GlobalMcpDest and $SerenaDest" -ForegroundColor Yellow
+    Write-Host "[dry-run] Would merge detected MCPs ($($detected -join ', ')) into $GlobalMcpDest and write $SerenaDest" -ForegroundColor Yellow
   } else {
     New-Item -ItemType Directory -Force -Path $GeminiConfigDir, $SerenaConfigDir | Out-Null
-    Backup-IfExists $GlobalMcpDest
     Backup-IfExists $SerenaDest
-
-    $globalMcpRaw = Get-Content -Raw -Encoding UTF8 (Join-Path $RepoRoot "templates\mcp_config.example.json")
-    Set-Content -Path $GlobalMcpDest -Value (Expand-Template $globalMcpRaw $mcpVars) -Encoding UTF8 -NoNewline
-    $null = Get-Content -Raw $GlobalMcpDest | ConvertFrom-Json
-
     $serenaRaw = Get-Content -Raw -Encoding UTF8 (Join-Path $RepoRoot "templates\serena_config.example.yml")
     Set-Content -Path $SerenaDest -Value (Expand-Template $serenaRaw $serenaVars) -Encoding UTF8 -NoNewline
-    Write-Host "[ok] Global MCP config & read-only Serena config installed" -ForegroundColor Green
+
+    if ($detected.Count -gt 0) {
+      Backup-IfExists $GlobalMcpDest
+      $expandedTpl = Expand-Template (Get-Content -Raw -Encoding UTF8 (Join-Path $RepoRoot "templates\mcp_config.example.json")) $mcpVars
+      $env:PP_TPL_JSON = $expandedTpl
+      $env:PP_DEST_PATH = $GlobalMcpDest
+      $env:PP_ENABLED = ($detected -join ",")
+      & $NodeExe -e '
+        const fs = require("node:fs");
+        const tpl = JSON.parse(process.env.PP_TPL_JSON);
+        const dest = process.env.PP_DEST_PATH;
+        const enabled = new Set(process.env.PP_ENABLED.split(",").filter(Boolean));
+        let cur = { mcpServers: {} };
+        if (fs.existsSync(dest)) {
+          try { cur = JSON.parse(fs.readFileSync(dest, "utf8").replace(/^\uFEFF/, "")); } catch {}
+        }
+        if (!cur.mcpServers || typeof cur.mcpServers !== "object") cur.mcpServers = {};
+        for (const name of enabled) {
+          if (tpl.mcpServers[name]) cur.mcpServers[name] = tpl.mcpServers[name];
+        }
+        fs.writeFileSync(dest, JSON.stringify(cur, null, 2) + "\n", "utf8");
+      '
+      Remove-Item Env:PP_TPL_JSON, Env:PP_DEST_PATH, Env:PP_ENABLED -ErrorAction SilentlyContinue
+      Write-Host "[ok] Merged detected global MCPs ($($detected -join ', ')) into $GlobalMcpDest" -ForegroundColor Green
+    } else {
+      Write-Host "[note] No optional global MCP binaries detected; skipped writing $GlobalMcpDest (PowerPack plugin still works out of the box)." -ForegroundColor Yellow
+    }
   }
 }
 

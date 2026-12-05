@@ -118,14 +118,22 @@ PowerPack installs into Antigravity's shared global customization root (`~/.gemi
 ## Quick Start
 
 ### Prerequisites
+
+**Required (Zero-Dependency Core — works immediately out of the box):**
 - **Google Antigravity** (Desktop App, `agy` CLI, or IDE Extension on Windows 10/11, macOS, or Linux)
-- **Node.js 20+** (`node` on `PATH`)
-- *(Recommended fast CLI stack)*: `git`, `python3` 3.12+, `uv` + `ruff`, `rg` (ripgrep), `fd`, `ast-grep`, `jq`, `bun`
-- *(Optional global MCP servers — same command on all OSes)*:
+- **Node.js 20+** (`node` on `PATH`) — powers all 4 hooks, `powerpack-ops` MCP, and `PowerPack Cockpit` with **zero `npm install`**
+
+**Optional Full-Power Stack** *(gracefully skipped if omitted — PowerPack falls back cleanly to built-in tools & `search_web`)*:
+- **Live Library Docs (`Context7`)**: Install **Context7** in 1 click from **Antigravity Marketplace** (`Customizations -> Marketplace -> Context7`).
+- **Global MCP Servers** *(installer auto-detects installed binaries and merges them without overwriting your existing MCPs)*:
   ```bash
   uv tool install serena-agent
   npm install -g chrome-devtools-mcp @playwright/mcp
   ```
+- **Fast Native CLIs** (`rg`, `fd`, `ast-grep`, `jq`, `uv`, `ruff`, `bun`):
+  - **macOS**: `brew install ripgrep fd ast-grep jq uv ruff oven-sh/bun/bun`
+  - **Windows**: `winget install BurntSushi.ripgrep.MSVC sharkdp.fd ast-grep.ast-grep jqlang.jq astral-sh.uv astral-sh.ruff Oven-sh.Bun`
+  - **Linux**: install via `apt`/`pacman`/`cargo` + `curl -LsSf https://astral.sh/uv/install.sh | sh`
 
 ### Install in 1 Command
 
