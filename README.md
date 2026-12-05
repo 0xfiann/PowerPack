@@ -2,13 +2,13 @@
 
 # PowerPack `v4.2`
 
-**A deterministic, cross-platform Autonomous Engineering OS for Google Antigravity 2.0 Desktop App (Windows · macOS · Linux).**
+**A deterministic, cross-platform Autonomous Engineering OS for Google Antigravity — App, CLI (`agy`), and IDE (Windows · macOS · Linux).**
 
-4-layer local Node guardrails that make `Turbo` mode genuinely safe · Read-only Serena LSP · Global MCP topology under the 64-character ceiling · Model-pinned subagents (`Flash` / `Pro`) · 11 progressive skills · Live `PowerPack Cockpit` telemetry.
+4-layer local Node guardrails that make `Turbo` / `auto` mode genuinely safe · Read-only Serena LSP · Global MCP topology under the 64-character ceiling · Model-pinned subagents (`Flash` / `Pro`) · 11 progressive skills · Live `PowerPack Cockpit` telemetry.
 
 [![Version](https://img.shields.io/badge/version-4.2.0-38bdf8?style=flat-square)](plugin/plugin.json)
 [![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-22c55e?style=flat-square)](#quick-start)
-[![Antigravity](https://img.shields.io/badge/Antigravity-2.0%20Desktop%20App-0ea5e9?style=flat-square)](#quick-start)
+[![Surfaces](https://img.shields.io/badge/Antigravity-App%20%7C%20CLI%20(agy)%20%7C%20IDE-0ea5e9?style=flat-square)](#surface-compatibility)
 [![Hooks](https://img.shields.io/badge/hooks-4--Layer%20Deterministic-a855f7?style=flat-square)](#4-layer-deterministic-hook-pipeline)
 [![Rules Budget](https://img.shields.io/badge/always--on%20budget-%3C%3D%2012%20KB-4ade80?style=flat-square)](#3-tier-memory-budget--token-discipline)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](LICENSE)
@@ -100,10 +100,25 @@ flowchart LR
 
 ---
 
+## Surface Compatibility
+
+PowerPack installs into Antigravity's shared global customization root (`~/.gemini/config/`), so it works across Desktop App, CLI (`agy`), and IDE extensions:
+
+| Component | Antigravity App | Antigravity CLI (`agy`) | Antigravity IDE / Extensions |
+| :--- | :---: | :---: | :---: |
+| **Always-On Rules (`SOUL.md` + `AGENTS.md`)** | Full | Full | Full |
+| **4-Layer Deterministic Hooks (`hooks.json`)** | Full | Full | Full |
+| **5 Model-Pinned Subagents & 11 Progressive Skills** | Full | Full *(+ `/<skill>` slash invoke)* | Full |
+| **Global MCP Stack (`serena`, `chrome-devtools`, `playwright`)** | Full | Full | Full |
+| **`powerpack-ops` 5-Tool MCP Server** | Full *(+ SEP-1865 UI)* | Full *(CLI text output)* | Full |
+| **`PowerPack Cockpit` Sidecar Panel** | Full *(Aux Pane)* | Skipped safely *(use `check_system_arsenal`)* | Skipped safely |
+
+---
+
 ## Quick Start
 
 ### Prerequisites
-- **Google Antigravity 2.0 Desktop App** (Windows 10/11, macOS, or Linux)
+- **Google Antigravity** (Desktop App, `agy` CLI, or IDE Extension on Windows 10/11, macOS, or Linux)
 - **Node.js 20+** (`node` on `PATH`)
 - *(Recommended fast CLI stack)*: `git`, `python3` 3.12+, `uv` + `ruff`, `rg` (ripgrep), `fd`, `ast-grep`, `jq`, `bun`
 - *(Optional global MCP servers — same command on all OSes)*:
@@ -136,8 +151,10 @@ cd PowerPack
 > Existing configs (`mcp_config.json`, `serena_config.yml`, `SOUL.md`) are automatically backed up to `*.bak` before writing.
 
 ### Post-Install (30 Seconds)
-1. **Restart Antigravity 2.0 Desktop App** (or reload plugins & MCP servers).
-2. **Switch Permission Preset to `Turbo`** (bottom chat permissions picker or **Settings -> General -> Global Permissions -> Permission Preset -> Turbo**). `safety-guard.mjs` enforces your hard boundaries automatically on every OS.
+1. **Restart Antigravity** (Desktop App, IDE, or launch a fresh `agy` CLI session).
+2. **Enable Fast Autonomous Mode** (`safety-guard.mjs` enforces hard boundaries automatically on every surface):
+   - **Desktop App**: Switch Permission Preset to **`Turbo`** (bottom chat permissions picker or **Settings -> General -> Global Permissions -> Permission Preset -> Turbo**).
+   - **Antigravity CLI (`agy`)**: Press `Shift+Tab` to toggle **`auto`** mode, or launch with `--mode=auto` (or set `"toolPermission": "always-proceed"` in `~/.gemini/antigravity-cli/settings.json`).
 3. **Personalize your operator persona** in `~/.gemini/config/plugins/powerpack/rules/SOUL.md` (`%USERPROFILE%\.gemini\config\plugins\powerpack\rules\SOUL.md` on Windows).
 4. *(Optional)* Set custom protected folders that the agent must never read or mutate:
    - **macOS / Linux**: `export AGY_OFFLIMITS_PATHS="PrivateVault,SecretsBackup"`

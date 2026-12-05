@@ -2,7 +2,7 @@
   "name": "powerpack",
   "displayName": "PowerPack",
   "version": "4.2.0",
-  "description": "Cross-platform (Windows, macOS, Linux) zero-slash Antigravity 2.0 Desktop App OS: 4-layer local Node hooks (SessionStart + PreToolUse Shield + PostToolUse Auto-Formatter + Stop Verification/Secret Gate), global Chrome DevTools + read-only Serena LSP + isolated Playwright E2E MCPs, 5 subagents (repo-researcher on flash, code-reviewer & security-auditor on pro, architect & debugger), 11 progressive skills, 5-tool powerpack-ops MCP App server, and PowerPack Cockpit v4.2 sidecar.",
+  "description": "Cross-platform (Windows, macOS, Linux) zero-slash Autonomous Engineering OS for Google Antigravity App, CLI (agy), and IDE: 4-layer local Node hooks (SessionStart + PreToolUse Shield + PostToolUse Auto-Formatter + Stop Verification/Secret Gate), global Chrome DevTools + read-only Serena LSP + isolated Playwright E2E MCPs, 5 model-pinned subagents, 11 progressive skills, 5-tool powerpack-ops MCP server, and PowerPack Cockpit sidecar.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Audit system arsenal, 6 ecosystem MCP servers (Chrome DevTools, Serena, Playwright, PowerPack-Ops, Context7, Canva), and 4-layer hooks with powerpack-ops",
