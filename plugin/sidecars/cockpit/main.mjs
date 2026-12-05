@@ -127,7 +127,20 @@ function findBinaryInDirs(name, dirs) {
 }
 
 async function checkCliTools() {
-  const tools = ['serena', 'rg', 'fd', 'ast-grep', 'jq', 'uv', 'ruff', 'pwsh', 'bun', 'node', 'python', 'git'];
+  const tools = [
+    'serena',
+    'rg',
+    'fd',
+    'ast-grep',
+    'jq',
+    'uv',
+    'ruff',
+    ...(process.platform === 'win32' ? ['pwsh'] : []),
+    'bun',
+    'node',
+    process.platform === 'win32' ? 'python' : 'python3',
+    'git',
+  ];
   const procDirs = dedupeDirs(splitPathDirs(process.env.PATH));
   const regDirs = await getRegistryPathDirs();
   const localBinDirs = getLocalBinDirs();
@@ -348,7 +361,7 @@ async function collectTelemetry(force = false) {
     : [];
 
   const cliTools = await checkCliTools();
-  const pythonTool = cliTools.find((t) => t.name === 'python');
+  const pythonTool = cliTools.find((t) => t.name === 'python' || t.name === 'python3');
   const mcpServers = collectMcpServers();
 
   // Run fast SDK probe and transcript mining concurrently without blocking the HTTP server

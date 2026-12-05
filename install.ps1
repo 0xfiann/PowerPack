@@ -138,12 +138,18 @@ if ($InstallGlobalMcp) {
   $GlobalMcpDest = Join-Path $GeminiConfigDir "mcp_config.json"
   $SerenaDest = Join-Path $SerenaConfigDir "serena_config.yml"
 
+  $SerenaBin = Join-Path $UserHome ".local\bin\serena.exe"
+  $ChromeDevtoolsEntry = Join-Path $NpmGlobalRoot "chrome-devtools-mcp\out\Default\gen\src\bin\chrome-devtools-mcp.js"
+  $PlaywrightEntry = Join-Path $NpmGlobalRoot "@playwright\mcp\cli.js"
+  $PlaywrightTmp = Join-Path $TempDir "playwright-mcp"
+
   $mcpVars = @{
-    "{{NODE_EXE}}"        = $NodeJsonEscaped
-    "{{NPM_GLOBAL_ROOT}}" = $NpmGlobalRoot.Replace("\", "\\")
-    "{{BROWSER_EXE}}"     = $BrowserExe.Replace("\", "\\")
-    "{{USERPROFILE}}"     = $UserHome.Replace("\", "\\")
-    "{{TEMP_DIR}}"        = $TempDir.Replace("\", "\\")
+    "{{NODE_EXE}}"            = $NodeJsonEscaped
+    "{{CHROME_DEVTOOLS_ENTRY}}" = $ChromeDevtoolsEntry.Replace("\", "\\")
+    "{{BROWSER_EXE}}"         = $BrowserExe.Replace("\", "\\")
+    "{{SERENA_BIN}}"          = $SerenaBin.Replace("\", "\\")
+    "{{PLAYWRIGHT_ENTRY}}"    = $PlaywrightEntry.Replace("\", "\\")
+    "{{PLAYWRIGHT_TMP}}"      = $PlaywrightTmp.Replace("\", "\\")
   }
   $serenaVars = @{
     "{{USERPROFILE_POSIX}}" = $UserHomePosix

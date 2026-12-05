@@ -46,10 +46,10 @@ const CLI_BINARIES = [
   'jq',
   'uv',
   'ruff',
-  'pwsh',
+  ...(process.platform === 'win32' ? ['pwsh'] : []),
   'bun',
   'node',
-  'python',
+  process.platform === 'win32' ? 'python' : 'python3',
   'git',
 ];
 
@@ -595,7 +595,7 @@ async function handleCheckSystemArsenal() {
     Promise.resolve(inspectCapabilities()),
   ]);
 
-  const pythonTool = tools.find((t) => t.name === 'python');
+  const pythonTool = tools.find((t) => t.name === 'python' || t.name === 'python3');
   const pythonSdk = await inspectPythonSdk(pythonTool?.path);
 
   const installedCount = tools.filter((t) => t.installed).length;

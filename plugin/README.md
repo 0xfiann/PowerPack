@@ -1,6 +1,6 @@
 # PowerPack v4.2 (Antigravity 2.0 Desktop App Plugin)
 
-Global customization suite for **Google Antigravity 2.0 Desktop App**, combining deterministic 4-layer hooks, global `Chrome DevTools` + read-only `Serena` LSP + isolated `Playwright` E2E MCP servers, 5 model-pinned subagents, 11 progressive domain skills, and Windows-safe Git/PowerShell execution.
+Global cross-platform customization suite for **Google Antigravity 2.0 Desktop App** (Windows, macOS, and Linux), combining deterministic 4-layer hooks, global `Chrome DevTools` + read-only `Serena` LSP + isolated `Playwright` E2E MCP servers, 5 model-pinned subagents, and 11 progressive domain skills.
 
 ## Active Components
 - **`rules/SOUL.md` (`trigger: always_on`)**: Customizable senior technical operator contract — direct voice, Anti Yes-Man pushback, Direct Override, and strict Git/secret/workspace hygiene.

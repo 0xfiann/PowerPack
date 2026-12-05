@@ -2,12 +2,13 @@
 
 # PowerPack `v4.2`
 
-**A deterministic, zero-slash Autonomous Engineering OS for Google Antigravity 2.0 Desktop App.**
+**A deterministic, cross-platform Autonomous Engineering OS for Google Antigravity 2.0 Desktop App (Windows · macOS · Linux).**
 
-4-layer `node.exe` guardrails that make `Turbo` mode genuinely safe · Read-only Serena LSP · Global MCP topology under the 64-character ceiling · Model-pinned subagents (`Flash` / `Pro`) · 11 progressive skills · Live `PowerPack Cockpit` telemetry.
+4-layer local Node guardrails that make `Turbo` mode genuinely safe · Read-only Serena LSP · Global MCP topology under the 64-character ceiling · Model-pinned subagents (`Flash` / `Pro`) · 11 progressive skills · Live `PowerPack Cockpit` telemetry.
 
 [![Version](https://img.shields.io/badge/version-4.2.0-38bdf8?style=flat-square)](plugin/plugin.json)
-[![Antigravity](https://img.shields.io/badge/Antigravity-2.0%20Desktop%20App-22c55e?style=flat-square)](#quick-start)
+[![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-22c55e?style=flat-square)](#quick-start)
+[![Antigravity](https://img.shields.io/badge/Antigravity-2.0%20Desktop%20App-0ea5e9?style=flat-square)](#quick-start)
 [![Hooks](https://img.shields.io/badge/hooks-4--Layer%20Deterministic-a855f7?style=flat-square)](#4-layer-deterministic-hook-pipeline)
 [![Rules Budget](https://img.shields.io/badge/always--on%20budget-%3C%3D%2012%20KB-4ade80?style=flat-square)](#3-tier-memory-budget--token-discipline)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](LICENSE)
@@ -48,7 +49,7 @@ Every hook runs locally via `node.exe` (**0 LLM tokens consumed** unless a real 
 | Layer | Hook Event | Script | Deterministic Responsibility |
 | :--- | :--- | :--- | :--- |
 | **1. Boot** | `SessionStart` | [`session-context-loader.mjs`](plugin/scripts/session-context-loader.mjs) | Injects active Git branch, HEAD SHA, dirty file summary, recent commits, and local `.agents/` presence on turn 0. |
-| **2. Shield** | `PreToolUse` | [`safety-guard.mjs`](plugin/scripts/safety-guard.mjs) | Hard-**`deny`**s `.git/`, `node_modules/`, `vendor/`, `.private/`, `AGY_OFFLIMITS_PATHS`, raw PEM/hex/PAT/API keys, `git add .`/`-A`/`-u`, Serena write tools, Unix bashisms on PowerShell, and OS/credential/vital-root wipes (`Windows`, `Program Files`, `.ssh/.aws/.gnupg`, `Desktop/Documents/Downloads/.gemini/Workspaces`). Returns **`force_ask`** on **any** file/folder deletion outside disposable `temp`/`scratch`/cache folders, Windows `reg delete`/`sc delete`, existing `.env` overwrites, `git reset --hard`, `git push --force`, `DROP TABLE`, and `playwright_browser_run_code_unsafe`. |
+| **2. Shield** | `PreToolUse` | [`safety-guard.mjs`](plugin/scripts/safety-guard.mjs) | Cross-platform guard: hard-**`deny`**s `.git/`, `node_modules/`, `vendor/`, `.private/`, `AGY_OFFLIMITS_PATHS`, raw PEM/hex/PAT/API keys, `git add .`/`-A`/`-u`, Serena write tools, and OS/credential/vital-root wipes (Windows `Windows`/`Program Files`, macOS/Linux `/etc`/`/usr`/`/System`/`/Library`, `.ssh/.aws/.gnupg`, `Desktop`/`Documents`/`Downloads`/`.gemini`/`Workspaces`, `dd of=/dev/*`, `mkfs`, `chmod -R 777 /`). Blocks Unix `export`/heredoc on Windows PowerShell only (native bash/zsh allowed on macOS/Linux). Returns **`force_ask`** on **any** file/folder deletion outside disposable `temp`/`scratch`/cache folders, `reg delete`/`sc delete`, existing `.env` overwrites, `git reset --hard`, `git push --force`, `DROP TABLE`, and `playwright_browser_run_code_unsafe`. |
 | **3. Polish** | `PostToolUse` | [`post-edit-format.mjs`](plugin/scripts/post-edit-format.mjs) | Formats modified workspace files in-place (`ruff format --no-cache` for `.py`; workspace-local `biome`/`prettier` for `.ts/.tsx/.js/.jsx/.css/.json/.md`) with `windowsVerbatimArguments: true` for spaced Windows paths. |
 | **4. Gate** | `Stop` | [`stop-verification-gate.mjs`](plugin/scripts/stop-verification-gate.mjs) | Blocks premature turn completion (`decision: "continue"`) if changed files fail `node --check`, zero-bytecode Python AST compile + `ruff check --select E9,F63,F7,F82`, `JSON.parse`, Secret Leak Gate, or opt-in `AGY_STOP_RUN_TYPECHECK=1` (`bun`/`pnpm`/`yarn`/`npm`). |
 
@@ -102,17 +103,27 @@ flowchart LR
 ## Quick Start
 
 ### Prerequisites
-- **Google Antigravity 2.0 Desktop App** (Windows 10/11)
-- **Node.js 20+** (`node.exe` on `PATH`)
-- *(Recommended fast CLI stack)*: `git`, `python` 3.12+, `uv` + `ruff`, `rg` (ripgrep), `fd`, `ast-grep`, `jq`, `bun`
-- *(Optional global MCP servers)*:
-  ```powershell
+- **Google Antigravity 2.0 Desktop App** (Windows 10/11, macOS, or Linux)
+- **Node.js 20+** (`node` on `PATH`)
+- *(Recommended fast CLI stack)*: `git`, `python3` 3.12+, `uv` + `ruff`, `rg` (ripgrep), `fd`, `ast-grep`, `jq`, `bun`
+- *(Optional global MCP servers — same command on all OSes)*:
+  ```bash
   uv tool install serena-agent
   npm install -g chrome-devtools-mcp @playwright/mcp
   ```
 
-### Install in 1 Command (Windows PowerShell)
+### Install in 1 Command
 
+#### macOS / Linux (`bash` / `zsh`)
+```bash
+git clone https://github.com/0xfiann/PowerPack.git
+cd PowerPack
+
+# Full install: plugin + pinned node hooks + global MCP templates + Git tuning
+./install.sh --install-global-mcp --tune-git
+```
+
+#### Windows (`PowerShell`)
 ```powershell
 git clone https://github.com/0xfiann/PowerPack.git
 cd PowerPack
@@ -121,17 +132,16 @@ cd PowerPack
 .\install.ps1 -InstallGlobalMcp -TuneGit
 ```
 
-> **Preview without changing files:** Run `.\install.ps1 -InstallGlobalMcp -TuneGit -DryRun`.  
+> **Preview without changing files:** Pass `--dry-run` (macOS/Linux) or `-DryRun` (Windows).  
 > Existing configs (`mcp_config.json`, `serena_config.yml`, `SOUL.md`) are automatically backed up to `*.bak` before writing.
 
 ### Post-Install (30 Seconds)
 1. **Restart Antigravity 2.0 Desktop App** (or reload plugins & MCP servers).
-2. **Switch Permission Preset to `Turbo`** (bottom chat permissions picker or **Settings -> General -> Global Permissions -> Permission Preset -> Turbo**). `safety-guard.mjs` enforces your hard boundaries automatically.
-3. **Personalize your operator persona** in `%USERPROFILE%\.gemini\config\plugins\powerpack\rules\SOUL.md`.
+2. **Switch Permission Preset to `Turbo`** (bottom chat permissions picker or **Settings -> General -> Global Permissions -> Permission Preset -> Turbo**). `safety-guard.mjs` enforces your hard boundaries automatically on every OS.
+3. **Personalize your operator persona** in `~/.gemini/config/plugins/powerpack/rules/SOUL.md` (`%USERPROFILE%\.gemini\config\plugins\powerpack\rules\SOUL.md` on Windows).
 4. *(Optional)* Set custom protected folders that the agent must never read or mutate:
-   ```powershell
-   [Environment]::SetEnvironmentVariable("AGY_OFFLIMITS_PATHS", "PrivateVault,SecretsBackup", "User")
-   ```
+   - **macOS / Linux**: `export AGY_OFFLIMITS_PATHS="PrivateVault,SecretsBackup"`
+   - **Windows PowerShell**: `[Environment]::SetEnvironmentVariable("AGY_OFFLIMITS_PATHS", "PrivateVault,SecretsBackup", "User")`
 
 ---
 
@@ -149,6 +159,7 @@ cd PowerPack
 
 ```text
 PowerPack/
+├── install.sh                     # Automated macOS / Linux installer with backup & path expansion
 ├── install.ps1                    # Automated Windows installer with backup & path expansion
 ├── plugin/                        # Self-contained powerpack v4.2 plugin
 │   ├── plugin.json                # Plugin manifest

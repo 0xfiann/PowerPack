@@ -28,10 +28,10 @@ Detect user intent on every turn and trigger the matching capability automatical
 3. **3-Tier Memory Budget**: Keep combined `rules/SOUL.md` + `rules/AGENTS.md` `<= 12,000` bytes (`24,000` B/file cap). Keep repo rules in `.agents/rules/*.md` and playbooks in `skills/*/SKILL.md`.
 4. **Multi-Model & Quota Discipline**: Route scouts to `repo-researcher` (`flash`) and audits to `code-reviewer` + `security-auditor` (`pro`). Cap parallel subagents/workers at `3-5`; on `/swarm` `429`, switch via `swarm{action: "model", name, model}` (never `kill` + `add`).
 
-## 3. Windows Host Doctrine & Fast CLI Arsenal
-- **Windows PowerShell**: Use `$env:VAR = "..."`, `Set-Content`, or `pwsh -NoProfile -Command "..."` (never `export VAR=` or `cat << EOF`). Mutate files exclusively via `write_file`/`edit_file` (Serena is read-only LSP).
-- **Registry PATH Fallback**: `$env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User") + ";$env:USERPROFILE\.local\bin"`
-- **Fast Native CLIs**: **`serena`** (LSP) | **`rg`** | **`fd`** | **`ast-grep`** (never `sg`) | **`jq`** | **`bun`/`bunx`** | **`uv`/`uvx`** & **`ruff`**.
+## 3. Cross-Platform Shell Doctrine & Fast CLI Arsenal
+- **OS-Aware Shell**: On **Windows PowerShell**, use `$env:VAR = "..."`, `Set-Content`, or `pwsh -NoProfile -Command "..."` (never `export VAR=` or `cat << EOF`). On **macOS / Linux**, use standard POSIX `bash`/`zsh`. Mutate files exclusively via `write_file`/`edit_file` (Serena is read-only LSP).
+- **Windows Registry PATH Fallback**: `$env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User") + ";$env:USERPROFILE\.local\bin"`
+- **Fast Native CLIs**: **`serena`** (LSP) | **`rg`** | **`fd`** | **`ast-grep`** (never `sg` on Windows) | **`jq`** | **`bun`/`bunx`** | **`uv`/`uvx`** & **`ruff`**.
 
 ## 4. Hygiene & Clickable References
 - Enforce every communication, anti-yes-man, Git hygiene, and secret-redaction rule in `SOUL.md`.

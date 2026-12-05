@@ -274,13 +274,15 @@ const DISPOSABLE_DELETE_SEGMENTS =
 
 function isVitalTargetDeletion(cmd) {
   const hasDeleteVerb =
-    /(?:^|[;&|{(\s])(?:remove-item|ri|rmdir|rd|del|erase|rm)\b/i.test(cmd) ||
+    /(?:^|[;&|{(\s])(?:sudo\s+)?(?:remove-item|ri|rmdir|rd|del|erase|rm|unlink|shred)\b/i.test(cmd) ||
     /\b(?:fs\.(?:rmSync|rm|rmdirSync|unlinkSync|unlink)|shutil\.rmtree|os\.remove|os\.unlink)\s*\(/i.test(cmd);
   if (!hasDeleteVerb) return false;
+  // Block deletion inside Windows/macOS/Linux OS dirs or credential stores
   const vitalSubtree =
-    /(?:^|[\s"'`=;(|])(?:c:[/\\](?:windows|program files(?:\s*\(x86\))?|programdata)\b|(?:c:[/\\]users[/\\][^/\\\s"'`]+|\$home|%userprofile%|\$env:userprofile|~)[/\\](?:\.ssh|\.aws|\.gnupg)\b)/i;
+    /(?:^|[\s"'`=;(|])(?:c:[/\\](?:windows|program files(?:\s*\(x86\))?|programdata)\b|\/(?:etc|usr|bin|sbin|boot|lib|var|system|library|applications|private\/etc)(?:\/|\b)|(?:c:[/\\]users[/\\][^/\\\s"'`]+|\/(?:users|home)\/[^/\s"'`]+|\$home|%userprofile%|\$env:userprofile|~)[/\\](?:\.ssh|\.aws|\.gnupg)\b)/i;
+  // Block wiping vital user root folders wholesale across Windows, macOS, and Linux
   const vitalRootExact =
-    /(?:^|[\s"'`=;(|])(?:c:[/\\]users[/\\][^/\\\s"'`]+|\$home|%userprofile%|\$env:userprofile|~)[/\\](?:desktop|documents|downloads|appdata|\.gemini|workspaces(?:[/\\]projects)?)(?:[/\\]?["'`]?(?:\s|$|[;&|)]))/i;
+    /(?:^|[\s"'`=;(|])(?:c:[/\\]users[/\\][^/\\\s"'`]+|\/(?:users|home)\/[^/\s"'`]+|\$home|%userprofile%|\$env:userprofile|~)(?:[/\\](?:desktop|documents|downloads|appdata|library|\.gemini|\.config|workspaces(?:[/\\]projects)?))?(?:[/\\]?["'`]?(?:\s|$|[;&|)]))/i;
   return vitalSubtree.test(cmd) || vitalRootExact.test(cmd);
 }
 
@@ -290,7 +292,7 @@ function isNonDisposableDeletion(cmd) {
     const trimmed = seg.trim();
     if (!trimmed) continue;
     const isDeleteSeg =
-      /(?:^|\|\s*|\{\s*|\(\s*|cmd(?:\.exe)?\s+\/[ck]\s+)(?:remove-item|ri|rmdir|rd|del|erase|rm|git\s+rm)\b/i.test(
+      /(?:^|\|\s*|\{\s*|\(\s*|cmd(?:\.exe)?\s+\/[ck]\s+)(?:sudo\s+)?(?:remove-item|ri|rmdir|rd|del|erase|rm|unlink|shred|git\s+rm)\b/i.test(
         trimmed
       ) ||
       /\b(?:fs\.(?:rmSync|rm|rmdirSync|unlinkSync|unlink)|shutil\.rmtree|os\.remove|os\.unlink|\.unlink\s*\()/i.test(
@@ -304,14 +306,22 @@ function isNonDisposableDeletion(cmd) {
   return false;
 }
 
-    // Hard block: Catastrophic disk/root/home destruction (PowerShell + cmd.exe)
+    // Hard block: Catastrophic disk/root/home destruction (Windows + macOS + Linux)
     const hardDenyPatterns = [
       {
-        re: /\b(format-volume|clear-disk|initialize-disk|cipher\s+\/w)\b/i,
+        re: /\b(format-volume|clear-disk|initialize-disk|cipher\s+\/w|mkfs(?:\.[a-z0-9]+)?|diskutil\s+eraseDisk)\b/i,
         msg: "Catastrophic disk/volume wipe command is forbidden.",
       },
       {
-        re: /\brm\s+(-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r)\s+(\/|~|\$home|c:\/?(\s|$)|c:\\(\s|$)|"c:\\"|'c:\\')/i,
+        re: /\bdd\b[^;&|\r\n]*\bof=\/dev\/(?:sd|nvme|disk|hd|vd)/i,
+        msg: "Raw block-device overwrite via dd is forbidden.",
+      },
+      {
+        re: /\bchmod\s+-[a-zA-Z]*R[a-zA-Z]*\s+777\s+\/(?:\s|$)/i,
+        msg: "Recursive chmod 777 on filesystem root is forbidden.",
+      },
+      {
+        re: /\b(?:sudo\s+)?rm\s+(-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r)\s+(\/\*?(\s|$)|~(\/?)(\s|$)|\$home(\/?)(\s|$)|c:\/?(\s|$)|c:\\(\s|$)|"c:\\"|'c:\\')/i,
         msg: "Recursive root/home wipe is forbidden.",
       },
       {
@@ -354,17 +364,19 @@ function isNonDisposableDeletion(cmd) {
       });
     }
 
-    // Hard block: Unambiguous top-level Unix bashisms on Windows PowerShell (allow inside ssh/wsl/docker/bash)
-    const isRemoteOrBashSubshell = /^\s*(?:ssh|wsl|docker|kubectl|podman|bash|sh)\b/i.test(cmd);
-    if (
-      /^\s*export\s+[A-Za-z_][A-Za-z0-9_]*=/.test(cmd) ||
-      (!isRemoteOrBashSubshell && /\bcat\s+<<-?\s*['"]?[A-Za-z_]+['"]?/.test(cmd))
-    ) {
-      respond({
-        decision: "deny",
-        reason:
-          "Blocked by PowerShell Syntax Shield: Shell is Windows PowerShell. Use '$env:VAR = \"...\"', Set-Content, or 'pwsh -NoProfile -Command ...' instead of Unix bash export/heredoc.",
-      });
+    // Hard block: Unambiguous top-level Unix bashisms on Windows PowerShell ONLY (macOS/Linux allow native bash/zsh)
+    if (process.platform === "win32") {
+      const isRemoteOrBashSubshell = /^\s*(?:ssh|wsl|docker|kubectl|podman|bash|sh)\b/i.test(cmd);
+      if (
+        /^\s*export\s+[A-Za-z_][A-Za-z0-9_]*=/.test(cmd) ||
+        (!isRemoteOrBashSubshell && /\bcat\s+<<-?\s*['"]?[A-Za-z_]+['"]?/.test(cmd))
+      ) {
+        respond({
+          decision: "deny",
+          reason:
+            "Blocked by PowerShell Syntax Shield: Shell is Windows PowerShell. Use '$env:VAR = \"...\"', Set-Content, or 'pwsh -NoProfile -Command ...' instead of Unix bash export/heredoc.",
+        });
+      }
     }
 
     // Force confirmation: Destructive git / DB / mass discard ops

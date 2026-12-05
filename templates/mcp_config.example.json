@@ -3,7 +3,7 @@
     "chrome-devtools": {
       "command": "{{NODE_EXE}}",
       "args": [
-        "{{NPM_GLOBAL_ROOT}}\\chrome-devtools-mcp\\out\\Default\\gen\\src\\bin\\chrome-devtools-mcp.js",
+        "{{CHROME_DEVTOOLS_ENTRY}}",
         "--executablePath",
         "{{BROWSER_EXE}}",
         "--categoryExtensions",
@@ -12,7 +12,7 @@
       ]
     },
     "serena": {
-      "command": "{{USERPROFILE}}\\.local\\bin\\serena.exe",
+      "command": "{{SERENA_BIN}}",
       "args": [
         "start-mcp-server",
         "--context",
@@ -35,13 +35,13 @@
     "playwright": {
       "command": "{{NODE_EXE}}",
       "args": [
-        "{{NPM_GLOBAL_ROOT}}\\@playwright\\mcp\\cli.js",
+        "{{PLAYWRIGHT_ENTRY}}",
         "--executable-path",
         "{{BROWSER_EXE}}",
         "--headless",
         "--isolated",
         "--output-dir",
-        "{{TEMP_DIR}}\\playwright-mcp",
+        "{{PLAYWRIGHT_TMP}}",
         "--codegen",
         "typescript",
         "--redact-url-params",
